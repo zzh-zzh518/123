@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/row_min_height"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/cell_padding_h"
+                    android:paddingTop="@dimen/cell_padding_v"
+                    android:paddingEnd="@dimen/cell_padding_h"
+                    android:paddingBottom="@dimen/cell_padding_v">
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.3"
+                        android:text="外圆涂层厚度/mm" />
+
+                    <EditText
+                        android:id="@+id/inputOuterCoating"
+                        style="@style/FormEdit"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.2"
+                        android:inputType="numberDecimal" />
+
+                    <TextView
+                        android:id="@+id/resultOuterCoating"
+                        style="@style/FormResult"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.8"
+                        android:text="--" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="@dimen/cell_padding_h"
+                    android:layout_marginEnd="@dimen/cell_padding_h"
+                    android:background="@color/outline_subtle" />
+</LinearLayout>

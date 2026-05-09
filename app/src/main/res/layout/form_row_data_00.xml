@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/row_min_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/cell_padding_h"
+    android:paddingTop="@dimen/cell_padding_v"
+    android:paddingEnd="@dimen/cell_padding_h"
+    android:paddingBottom="@dimen/cell_padding_v">
+
+    <TextView
+        style="@style/FormLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.3"
+        android:text="外径/mm 180₋₁₀⁰ μm（只录入偏差值）" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.2"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/inputOuterDiameter1"
+            style="@style/FormEdit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:hint="_"
+            android:inputType="number|numberSigned"
+            android:minHeight="@dimen/form_grid_cell_min_height"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textSize="@dimen/form_grid_cell_text_size" />
+
+        <EditText
+            android:id="@+id/inputOuterDiameter2"
+            style="@style/FormEdit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:hint="_"
+            android:inputType="number|numberSigned"
+            android:minHeight="@dimen/form_grid_cell_min_height"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textSize="@dimen/form_grid_cell_text_size" />
+
+        <EditText
+            android:id="@+id/inputOuterDiameter3"
+            style="@style/FormEdit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:hint="_"
+            android:inputType="number|numberSigned"
+            android:minHeight="@dimen/form_grid_cell_min_height"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textSize="@dimen/form_grid_cell_text_size" />
+
+        <EditText
+            android:id="@+id/inputOuterDiameter4"
+            style="@style/FormEdit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:hint="_"
+            android:inputType="number|numberSigned"
+            android:minHeight="@dimen/form_grid_cell_min_height"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textSize="@dimen/form_grid_cell_text_size" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/resultOuterDiameter"
+        style="@style/FormResult"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="0.8"
+        android:text="--" />
+</LinearLayout>

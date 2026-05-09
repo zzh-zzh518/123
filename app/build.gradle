@@ -1,0 +1,117 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 与已发布 cimoDebug 基线一致（终检检查展示）；需更新时改此字符串后全量重编
+def voicetBuildTime = "2026-05-09 11:47:34"
+
+android {
+    namespace 'com.example.voicerecorder'
+    compileSdk 34
+    buildToolsVersion "34.0.0"
+
+    defaultConfig {
+        applicationId "com.example.voicerecorder"
+        // Apache POI 5.x / log4j-api 等依赖需 API 26+ 才能通过 dex（否则 mergeExtDex 报 Increase minSdkVersion to 26）
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        // 供界面「版本信息」展示；与基线一致时由 voicetBuildTime 固定
+        buildConfigField "String", "BUILD_TIME", "\"${voicetBuildTime}\""
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // 真机/主流 ABI；剔除 x86 等可明显减小合并后的 .so 体积
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    flavorDimensions = ["device"]
+    productFlavors {
+        // 仅 CIMO AR 眼镜等头戴场景：横屏窄视野 UI（src/cimo）、侧栏分页、语音阈值/VAD 见 MainActivity；麦克风源顺序见 RecordingService
+        cimo {
+            dimension "device"
+            buildConfigField "boolean", "CIMO_DEVICE", "true"
+        }
+    }
+
+    def releaseSigningProps = rootProject.file('keystore.properties')
+    if (releaseSigningProps.exists()) {
+        signingConfigs {
+            release {
+                Properties p = new Properties()
+                releaseSigningProps.withInputStream { p.load(it) }
+                storeFile file(p['storeFile'])
+                storePassword p['storePassword']
+                keyAlias p['keyAlias']
+                keyPassword p['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 可选：项目根目录 keystore.properties（已加入 .gitignore），字段 storeFile/keyAlias/storePassword/keyPassword。
+            if (releaseSigningProps.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging {
+        resources {
+            excludes += [
+                    'META-INF/DEPENDENCIES',
+                    'META-INF/LICENSE',
+                    'META-INF/LICENSE.txt',
+                    'META-INF/NOTICE',
+                    'META-INF/NOTICE.txt'
+            ]
+            // 百度 java-sdk 间接依赖 ByteCo JNI 多平台 jar，META-INF 路径冲突
+            pickFirsts += ['META-INF/native-image/**']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-Xlint:deprecation')
+}
+
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'com.google.guava' && details.requested.name == 'listenablefuture') {
+            details.useTarget("com.google.guava:guava:31.1-android")
+            details.because("Avoid duplicate ListenableFuture vs full Guava from Baidu SDK")
+        }
+    }
+}
+
+dependencies {
+    implementation libs.androidx.appcompat
+    implementation libs.google.material
+    testImplementation libs.junit4
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.core
+
+    // 在线语音识别（百度 AIP）。排除 ByteCo/OpenCV/FFmpeg 等可选传递依赖，否则 APK 可达数百 MB 且易导致打包失败/INSTALL_FAILED_INVALID_APK
+    implementation(libs.baidu.aip.java.sdk) {
+        exclude group: 'org.bytedeco'
+    }
+    implementation libs.okhttp
+    // HanLP portable：繁简、分词等，用于 ASR 文本轻量后处理
+    implementation libs.hanlp.portable
+    // 终检表导出为 .xlsx
+    implementation libs.apache.poi
+    implementation libs.apache.poi.ooxml
+}

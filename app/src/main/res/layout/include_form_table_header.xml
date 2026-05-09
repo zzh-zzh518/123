@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface_table_header"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/cell_padding_h"
+        android:paddingTop="4dp"
+        android:paddingEnd="@dimen/cell_padding_h"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.15"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/table_header_item"
+            android:textAllCaps="false"
+            android:textColor="@color/primary"
+            android:textSize="@dimen/form_table_header_text_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.55"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/table_header_data"
+            android:textAllCaps="false"
+            android:textColor="@color/primary"
+            android:textSize="@dimen/form_table_header_text_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.75"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/table_header_qualified"
+            android:textAllCaps="false"
+            android:textColor="@color/primary"
+            android:textSize="@dimen/form_table_header_text_size"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline_subtle" />
+</LinearLayout>

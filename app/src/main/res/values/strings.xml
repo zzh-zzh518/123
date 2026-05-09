@@ -1,0 +1,35 @@
+<resources>
+    <!-- standard 构建占位（零宽字符）；cimo 风味覆盖为设备说明，供启动画面展示 -->
+    <string name="cimo_device_scope" translatable="false">&#8203;</string>
+    <string name="app_name">终检检查</string>
+    <string name="table_header_item">项目</string>
+    <string name="table_header_data">数据</string>
+    <string name="table_header_qualified">是否合格</string>
+    <string name="export">导出数据</string>
+    <!-- 竖向窄条内展示（\n 分行） -->
+    <string name="form_chunk_prev_vertical">上\n一\n页</string>
+    <string name="form_chunk_next_vertical">下\n一\n页</string>
+    <string name="form_chunk_export_vertical">导\n出\n数\n据</string>
+    <string name="inspection_report_dialog_title">终检检验结果（可复制留痕）</string>
+    <string name="copy_report">复制全文</string>
+    <string name="report_copied">已复制到剪贴板</string>
+    <string name="snackbar_copy_path">复制路径</string>
+    <string name="snackbar_open_sheet">打开表格</string>
+    <string name="snackbar_open_sheet_title">用表格应用打开</string>
+    <string name="export_open_no_app">未安装可打开 xlsx 的应用</string>
+    <string name="export_failed_detail">导出失败：%1$s</string>
+    <string name="export_cancel_flow">取消导出</string>
+    <string name="export_continue_flow">继续导出</string>
+    <string name="export_toast_after_fill">存在未填项，请先补全「%1$s」后再导出</string>
+    <string name="export_success_doc_switched">导出成功，当前文档已满 50 个，已自动切换到下一文档</string>
+    <string name="export_success_part">导出成功（文档内第 %1$d/%2$d 个零件）</string>
+    <string name="export_flow_cancelled_toast">已取消导出/识别流程</string>
+    <string name="export_flow_busy_toast">当前已在导出/识别中</string>
+    <string name="export_flow_resumed_toast">已继续导出/识别</string>
+
+    <string name="version_about_title">版本信息</string>
+    <string name="version_summary_format" translatable="false">v%1$s · %2$d</string>
+    <string name="version_about_copy">复制</string>
+    <string name="version_about_close">关闭</string>
+    <string name="version_about_copied">已复制版本信息</string>
+</resources>

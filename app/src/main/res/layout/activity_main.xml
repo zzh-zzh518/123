@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/form_screen_bg"
+    android:importantForAutofill="noExcludeDescendants"
+    tools:ignore="TooDeepLayout,TooManyViews,NestedWeights,UselessParent,Autofill,HardcodedText"
+    tools:context=".MainActivity">
+
+    <!-- 底层可滚动主内容；CIMO 下由代码设置左右内边距，与两侧竖条等宽，避免表字压在按钮下 -->
+    <com.example.voicerecorder.LockableScrollView
+        android:id="@+id/mainScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:overScrollMode="never"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/screen_padding_v"
+        android:scrollbars="none">
+
+    <LinearLayout
+        android:id="@+id/mainScrollFormContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingTop="0dp">
+
+        <LinearLayout
+            android:id="@+id/formMainPanel"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding_h"
+            android:paddingEnd="@dimen/screen_padding_h"
+            android:paddingBottom="2dp">
+
+        <!-- 检验表 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/formMainCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginBottom="2dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="@dimen/card_radius"
+            app:cardElevation="@dimen/card_elevation"
+            app:strokeColor="@color/outline_subtle"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/formTableBody"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingBottom="0dp">
+
+                <include layout="@layout/include_form_table_header" />
+
+                <LinearLayout
+                    android:id="@+id/cimoFormPagedRowsHost"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+
+            <!-- 外观不参与 CIMO 两两分页，固定在表末；CIMO 下仅在最后一页显示 -->
+            <LinearLayout
+                android:id="@+id/formAppearanceSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="@dimen/cell_padding_h"
+                    android:layout_marginEnd="@dimen/cell_padding_h"
+                    android:background="@color/outline_subtle" />
+
+                <LinearLayout
+                    android:id="@+id/formAppearanceDataRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/row_min_height"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/cell_padding_h"
+                    android:paddingTop="@dimen/cell_padding_v"
+                    android:paddingEnd="@dimen/cell_padding_h"
+                    android:paddingBottom="@dimen/cell_padding_v">
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.3"
+                        android:text="外观" />
+
+                    <RadioGroup
+                        android:id="@+id/appearanceRadioGroup"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.2"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/radioAppearancePass"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/insulation_radio_min_height"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp"
+                            android:text="合格"
+                            android:textSize="@dimen/insulation_radio_text_size" />
+
+                        <RadioButton
+                            android:id="@+id/radioAppearanceFail"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/insulation_radio_min_height"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp"
+                            android:text="不合格"
+                            android:textSize="@dimen/insulation_radio_text_size" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:id="@+id/resultAppearance"
+                        style="@style/FormResult"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.8"
+                        android:text="--" />
+                </LinearLayout>
+            </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 结论（逻辑仍更新，界面隐藏以节省空间） -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/conclusion_bar"
+            app:cardCornerRadius="@dimen/card_radius"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/outline"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:id="@+id/finalConclusionTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="14dp"
+                android:text="结论：待判定（数据未录全）"
+                android:textColor="@color/result_muted"
+                android:textSize="@dimen/conclusion_text_size"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/versionSummaryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="end"
+            android:paddingTop="0dp"
+            android:paddingBottom="4dp"
+            android:textColor="@color/result_muted"
+            android:textSize="11sp"
+            tools:text="v1.0 · 1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancelUploadButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:minHeight="@dimen/cancel_button_min_height"
+            android:text="@string/export_cancel_flow"
+            android:textColor="@color/primary"
+            android:textSize="@dimen/cancel_button_text_size"
+            android:visibility="gone"
+            app:cornerRadius="@dimen/card_radius"
+            app:strokeColor="@color/primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/continueUploadButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:minHeight="@dimen/cancel_button_min_height"
+            android:text="@string/export_continue_flow"
+            android:textColor="@color/primary"
+            android:textSize="@dimen/cancel_button_text_size"
+            android:visibility="gone"
+            app:cornerRadius="@dimen/card_radius"
+            app:strokeColor="@color/primary" />
+
+        </LinearLayout>
+    </LinearLayout>
+    </com.example.voicerecorder.LockableScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnFormChunkPrev"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="@dimen/form_side_nav_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/form_side_nav_margin_edge"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="8"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:singleLine="false"
+        android:text="@string/form_chunk_prev_vertical"
+        android:textColor="@color/primary"
+        android:visibility="gone"
+        app:autoSizeMaxTextSize="@dimen/form_side_nav_text_autosize_max"
+        app:autoSizeMinTextSize="@dimen/form_side_nav_text_autosize_min"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
+        app:cornerRadius="@dimen/form_side_nav_button_corner"
+        app:rippleColor="@color/row_divider"
+        app:strokeColor="@color/primary"
+        app:strokeWidth="1dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnFormChunkNext"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="@dimen/form_side_nav_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="@dimen/form_side_nav_margin_edge"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="8"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:singleLine="false"
+        android:text="@string/form_chunk_next_vertical"
+        android:textColor="@color/primary"
+        android:visibility="gone"
+        app:autoSizeMaxTextSize="@dimen/form_side_nav_text_autosize_max"
+        app:autoSizeMinTextSize="@dimen/form_side_nav_text_autosize_min"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
+        app:cornerRadius="@dimen/form_side_nav_button_corner"
+        app:rippleColor="@color/row_divider"
+        app:strokeColor="@color/primary"
+        app:strokeWidth="1dp" />
+
+    <!-- 启动画面：与 SplashTheme 相同背景，停留时间见 MainActivity SPLASH_DISPLAY_MS -->
+    <FrameLayout
+        android:id="@+id/splashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_splash"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="visible" />
+</FrameLayout>

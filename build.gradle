@@ -1,0 +1,44 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+// Android Studio 可能注入 android.injected.signing.*（如旧电脑上的 D:\\...\\.jks），换机后文件不存在会导致
+// packageRelease 仍把该路径当任务输入而失败。在任意子项目配置前剔除无效注入。
+gradle.projectsLoaded {
+    def keys = [
+            'android.injected.signing.store.file',
+            'android.injected.signing.store.password',
+            'android.injected.signing.key.alias',
+            'android.injected.signing.key.password'
+    ]
+    def sp = gradle.startParameter
+    def pp = sp.projectProperties
+    def storeFile = pp != null ? pp['android.injected.signing.store.file'] : null
+    if (storeFile != null) {
+        def f = new File(storeFile.toString())
+        if (!f.exists()) {
+            def next = new LinkedHashMap<>(pp != null ? pp : [:])
+            keys.each { k -> next.remove(k) }
+            sp.projectProperties = next
+            println "[voicet] Removed invalid IDE-injected signing (keystore missing: ${f.absolutePath}). Use keystore.properties for release signing or fix path in Studio."
+        }
+    }
+    keys.each { k ->
+        def sys = System.getProperty(k)
+        if (sys != null && k.endsWith('.file') && !new File(sys.toString()).exists()) {
+            System.clearProperty(k)
+        }
+    }
+}
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath libs.android.gradle.plugin
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}

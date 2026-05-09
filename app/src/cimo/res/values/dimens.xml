@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 弱化「悬浮卡片」感，贴近平面检验表 -->
+    <dimen name="card_radius">4dp</dimen>
+    <dimen name="card_elevation">0dp</dimen>
+    <dimen name="edit_corner">6dp</dimen>
+
+    <dimen name="screen_padding_h">4dp</dimen>
+    <dimen name="screen_padding_v">2dp</dimen>
+    <dimen name="row_min_height">112dp</dimen>
+    <dimen name="cell_padding_h">4dp</dimen>
+    <dimen name="cell_padding_v">3dp</dimen>
+    <dimen name="form_grid_cell_min_height">72dp</dimen>
+    <!-- 仅调大 sp，不改动本文件中的 dp 布局量，避免整体版式走位 -->
+    <dimen name="form_label_text_size">34sp</dimen>
+    <dimen name="form_grid_cell_text_size">34sp</dimen>
+    <dimen name="form_result_text_size">34sp</dimen>
+    <dimen name="form_table_header_text_size">32sp</dimen>
+    <dimen name="insulation_radio_text_size">30sp</dimen>
+    <dimen name="insulation_radio_min_height">54dp</dimen>
+    <dimen name="conclusion_text_size">38sp</dimen>
+    <dimen name="export_button_text_size">32sp</dimen>
+    <dimen name="export_button_min_height">60dp</dimen>
+    <dimen name="cancel_button_text_size">28sp</dimen>
+    <dimen name="cancel_button_min_height">56dp</dimen>
+    <!-- 竖向四字「导出数据」略宽于二字分页 -->
+    <dimen name="form_side_nav_width">52dp</dimen>
+    <dimen name="form_side_nav_margin_edge">0dp</dimen>
+    <!-- 侧栏竖排文字 autoSize 上限提高，不改变按钮 dp 尺寸 -->
+    <dimen name="form_side_nav_text_autosize_max">40sp</dimen>
+</resources>

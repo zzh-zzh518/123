@@ -1,0 +1,20 @@
+local.properties
+keystore.properties
+.gradle/
+build/
+**/build/
+.cxx/
+.externalNativeBuild/
+.kotlin/
+*.iml
+.idea/
+.DS_Store
+captures/
+*.hprof
+*.log
+# Local tooling (e.g. jadx unpacked under .tools/)
+.tools/
+# JADX 反编译输出（体积大、勿提交）
+decompiled-apk/
+# 脚本生成的本地源码快照 ZIP（可上传网盘/Git LFS，勿堆进仓库）
+local-backups/

@@ -1,0 +1,42 @@
+# Central dependency & plugin versions — single source of truth for CI and local builds.
+# See README §「依赖管理」.
+
+[versions]
+agp = "8.5.0"
+compileSdk = "34"
+minSdk = "26"
+targetSdk = "34"
+buildTools = "34.0.0"
+
+appcompat = "1.6.1"
+material = "1.11.0"
+
+junit = "4.13.2"
+androidx-junit = "1.1.5"
+espresso = "3.5.1"
+
+baidu-aip-sdk = "4.16.22"
+okhttp = "4.12.0"
+hanlp = "portable-1.8.6"
+poi = "5.2.5"
+
+guava-listenablefuture = "1.0"
+
+[libraries]
+android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+google-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+
+baidu-aip-java-sdk = { group = "com.baidu.aip", name = "java-sdk", version.ref = "baidu-aip-sdk" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+hanlp-portable = { group = "com.hankcs", name = "hanlp", version.ref = "hanlp" }
+apache-poi = { group = "org.apache.poi", name = "poi", version.ref = "poi" }
+apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "poi" }
+
+junit4 = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-junit" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+
+# Android Gradle Plugin 版本与 [versions].agp 一致；通过根目录 build.gradle 的 buildscript classpath 应用，
+# 子模块使用 plugins { id 'com.android.application' }（无版本号，避免与 classpath 双声明冲突）。

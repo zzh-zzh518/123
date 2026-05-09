@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/form_screen_bg" />
+    <item
+        android:gravity="center"
+        android:width="380dp"
+        android:height="156dp">
+        <bitmap
+            android:src="@drawable/kapabol_logo"
+            android:antialias="true"
+            android:filter="true"
+            android:dither="true"
+            android:gravity="center" />
+    </item>
+</layer-list>

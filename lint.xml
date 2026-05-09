@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- 生产设备是固定横屏 CIMO 终端，屏幕方向锁定是产品要求 -->
+    <issue id="DiscouragedApi">
+        <ignore path="app/src/main/AndroidManifest.xml" />
+    </issue>
+
+    <!-- 三方库 Apache POI 内部告警，不属于业务代码 -->
+    <issue id="TrustAllX509TrustManager">
+        <ignore regexp=".*poi-ooxml-5\.2\.5\.jar.*" />
+    </issue>
+
+    <!-- 现阶段图标沿用品牌素材，暂不做 Android launcher 形状重绘 -->
+    <issue id="IconLauncherShape" severity="ignore" />
+    <issue id="IconLocation" severity="ignore" />
+
+    <!-- minSdk=26 后旧目录告警；保留兼容目录期间先降噪 -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="app/src/main/res/mipmap-anydpi-v26" />
+    </issue>
+
+    <!-- CIMO 录入触摸逻辑为业务触发点，已显式调用 performClick；忽略对 EditText 的保守告警 -->
+    <issue id="ClickableViewAccessibility">
+        <ignore path="app/src/main/java/com/example/voicerecorder/MainActivity.java" />
+    </issue>
+</lint>

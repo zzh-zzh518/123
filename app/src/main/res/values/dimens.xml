@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding_h">16dp</dimen>
+    <dimen name="screen_padding_v">12dp</dimen>
+    <dimen name="card_radius">12dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="row_min_height">56dp</dimen>
+    <dimen name="cell_padding_h">8dp</dimen>
+    <dimen name="cell_padding_v">6dp</dimen>
+    <dimen name="edit_corner">8dp</dimen>
+    <!-- 检验表内多格输入与标题（activity_main 引用，CIMO 可在 flavor 中覆盖） -->
+    <dimen name="form_grid_cell_min_height">52dp</dimen>
+    <dimen name="form_grid_cell_text_size">22sp</dimen>
+    <dimen name="form_table_header_text_size">22sp</dimen>
+    <!-- CIMO：左右贴边「上一页/下一页/导出数据」竖条宽度，与 ScrollView 内边距一致；略宽以容纳 autoSize 大字号 -->
+    <dimen name="form_side_nav_width">48dp</dimen>
+    <dimen name="form_side_nav_margin_edge">6dp</dimen>
+    <dimen name="form_side_nav_button_corner">10dp</dimen>
+    <dimen name="form_side_nav_text_autosize_min">12sp</dimen>
+    <dimen name="form_side_nav_text_autosize_max">34sp</dimen>
+    <dimen name="insulation_radio_text_size">24sp</dimen>
+    <dimen name="insulation_radio_min_height">56dp</dimen>
+    <dimen name="conclusion_text_size">26sp</dimen>
+    <dimen name="export_button_text_size">24sp</dimen>
+    <dimen name="export_button_min_height">60dp</dimen>
+    <dimen name="cancel_button_text_size">22sp</dimen>
+    <dimen name="cancel_button_min_height">56dp</dimen>
+</resources>

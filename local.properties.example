@@ -1,0 +1,4 @@
+# Copy to `local.properties` in the project root (Android Studio / Gradle 会自动生成，勿提交仓库)。
+# Windows 路径中的反斜杠需转义，或使用正斜杠。
+
+sdk.dir=C\:\\Users\\YourName\\AppData\\Local\\Android\\Sdk

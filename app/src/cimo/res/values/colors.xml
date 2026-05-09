@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CIMO：恢复「绿表头 + 浅绿输入格 + 浅蓝当前行」工业检验表观感（与通用 flavor 白卡片区分） -->
+    <color name="form_screen_bg">#FFF4FAF6</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_variant">#FFE8F5E9</color>
+    <color name="surface_table_header">#FFC8E6C9</color>
+    <color name="outline">#FF81C784</color>
+    <color name="outline_subtle">#FFE0F2E1</color>
+    <color name="row_divider">#331B8B4D</color>
+    <color name="form_row_highlight">#FFE3F2FD</color>
+</resources>

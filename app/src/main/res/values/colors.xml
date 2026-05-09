@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 对齐汇报/信息图：白底 + 品牌绿强调 -->
+    <color name="form_screen_bg">#FFF4FAF6</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_variant">#FFF0F7F3</color>
+    <color name="surface_table_header">#FFE8F5E9</color>
+    <color name="on_surface">#FF1A1C1A</color>
+    <color name="on_surface_variant">#FF3D4540</color>
+    <color name="outline">#FFB8D4C4</color>
+    <color name="outline_subtle">#FFE0EFE6</color>
+    <color name="primary">#FF1B8B4D</color>
+    <color name="primary_dark">#FF0F6A3A</color>
+    <color name="conclusion_bar">#FFE8F5E9</color>
+    <color name="row_divider">#1F1B8B4D</color>
+    <color name="result_pass">#FF1B5E20</color>
+    <color name="result_fail">#FFC62828</color>
+    <color name="result_muted">#FF5F6368</color>
+    <!-- 当前录入行高亮（浅蓝底，不改变布局尺寸） -->
+    <color name="form_row_highlight">#E3F2FD</color>
+    <!-- 当前输入项：蓝色描边 + 浅蓝底（EditText / RadioGroup 选项区） -->
+    <color name="input_option_active_fill">#E3F2FD</color>
+    <color name="input_option_active_stroke">#1976D2</color>
+</resources>
