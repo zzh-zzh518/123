@@ -6,7 +6,7 @@ import java.util.Map;
 
 /* JADX INFO: loaded from: classes3.dex */
 final class AsrTextPostProcessor {
-    private static final Map<String, String> DOMAIN_REPLACEMENTS = new HashMap();
+    private static final Map<String, String> DOMAIN_REPLACEMENTS = new HashMap<>();
 
     static {
         DOMAIN_REPLACEMENTS.put("原轴度", "椭圆度");

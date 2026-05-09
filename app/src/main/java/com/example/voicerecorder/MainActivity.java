@@ -1,466 +1,612 @@
 package com.example.voicerecorder;
 
+import com.example.voicerecorder.model.AsrResult;
+import com.example.voicerecorder.model.MeasurementData;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
-import android.graphics.Rect;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.Looper;
+import android.os.IBinder;
+import android.os.Environment;
 import android.provider.Settings;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.text.method.DigitsKeyListener;
+import android.graphics.Color;
 import android.util.Base64;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.KeyEvent;
-import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewParent;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.text.method.DigitsKeyListener;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.RadioButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.activity.result.ActivityResultCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.core.view.InputDeviceCompat;
-import com.example.voicerecorder.FinalInspectionXlsxExport;
-import com.example.voicerecorder.RecordingService;
+import androidx.core.content.FileProvider;
+
 import com.google.android.material.snackbar.Snackbar;
-import java.io.ByteArrayOutputStream;
+
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ThreadFactory;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-import org.json.JSONArray;
-import org.json.JSONObject;
 
-/* JADX INFO: loaded from: classes3.dex */
 public class MainActivity extends AppCompatActivity {
-    private static final String API_KEY = "ScXbpuQOSBEEs4Vqj0B2YY2p";
-    private static final String APP_ID = "122986858";
-    private static final long AUTO_STOP_ADJUST_STEP_MS = 200;
-    private static final long BASE_AUTO_STOP_RECORDING_MS = 1800;
-    private static final double CAPACITANCE_MAX = 4.0d;
-    private static final float CIMO_COL_WEIGHT_DATA = 1.55f;
-    private static final float CIMO_COL_WEIGHT_LABEL = 1.15f;
-    private static final float CIMO_COL_WEIGHT_RESULT = 0.75f;
-    private static final long CIMO_FORM_CHUNK_STEP_DEBOUNCE_MS = 220;
-    private static final int[][] CIMO_FORM_PAGE_ROWS = {new int[]{0, 1}, new int[]{2, 3}, new int[]{4, 5}, new int[]{6, 7}, new int[]{8, 9}, new int[]{10, 11}, new int[]{12, -1}};
-    /** 语音写入数字时，最近一次触摸的录入框在多长时间内仍可作为目标（避免仅靠焦点不可靠）。 */
-    private static final long CIMO_VOICE_TOUCH_TARGET_MS = 120000L;
-    private static final int CIMO_FORM_DATA_ROW_COUNT = 13;
-    private static final int[] CIMO_FORM_ROW_LAYOUTS = {R.layout.form_row_data_00, R.layout.form_row_data_01, R.layout.form_row_data_02, R.layout.form_row_data_03, R.layout.form_row_data_04, R.layout.form_row_data_05, R.layout.form_row_data_06, R.layout.form_row_data_07, R.layout.form_row_data_08, R.layout.form_row_data_09, R.layout.form_row_data_10, R.layout.form_row_data_11, R.layout.form_row_data_12};
-    private static final String CIMO_DIVIDER_TAG = "cimoRowDivider";
-    private static final double CONICITY_MAX = 3.0d;
-    private static final String DEFAULT_AUDIO_FORMAT = "amr";
-    private static final int DEFAULT_AUDIO_SAMPLE_RATE = 8000;
-    private static final int DEV_PID_CHINESE_16K = 1537;
-    private static final int DEV_PID_CHINESE_8K = 1536;
-    private static final String DRAFT_PREFS_NAME = "input_draft_state";
-    private static final double ELLIPTICITY_MAX = 3.0d;
-    private static final double END_COATING_MAX = 0.345d;
-    private static final double END_COATING_MIN = 0.328d;
-    private static final String EXPORT_PREFS_NAME = "export_batch_state";
-    private static final double HEIGHT_DEVIATION_MAX = -10.0d;
-    private static final double HEIGHT_DEVIATION_MIN = -50.0d;
-    private static final int INSULATION_CHOICE_EQ = 1;
-    private static final int INSULATION_CHOICE_GT = 2;
-    private static final int INSULATION_CHOICE_LT = 0;
-    private static final String KEY_DRAFT_APPEARANCE = "appearance";
-    private static final String KEY_DRAFT_CAPACITANCE = "capacitance";
-    private static final String KEY_DRAFT_CONICITY = "conicity";
-    private static final String KEY_DRAFT_CURRENT_INDEX = "current_index";
-    private static final String KEY_DRAFT_ELLIPTICITY = "ellipticity";
-    private static final String KEY_DRAFT_END_COATING = "end_coating";
-    private static final String KEY_DRAFT_END_ROUGHNESS = "end_roughness";
-    private static final String KEY_DRAFT_HEIGHT_1 = "height_1";
-    private static final String KEY_DRAFT_HEIGHT_2 = "height_2";
-    private static final String KEY_DRAFT_INSULATION = "insulation_pick";
-    private static final String KEY_DRAFT_OUTER_1 = "outer_1";
-    private static final String KEY_DRAFT_OUTER_2 = "outer_2";
-    private static final String KEY_DRAFT_OUTER_3 = "outer_3";
-    private static final String KEY_DRAFT_OUTER_4 = "outer_4";
-    private static final String KEY_DRAFT_OUTER_COATING = "outer_coating";
-    private static final String KEY_DRAFT_OUTER_ROUGHNESS = "outer_roughness";
-    private static final String KEY_DRAFT_PARALLELISM = "parallelism";
-    private static final String KEY_DRAFT_VERTICAL_DIFF = "vertical_diff";
-    private static final String KEY_DRAFT_WARPAGE = "warpage";
-    private static final String KEY_EXPORT_DOC_INDEX = "doc_index";
-    private static final String KEY_EXPORT_PART_COUNT = "part_count";
-    private static final String LEGACY_KEY_EXPORT_DOC_SIGNATURES = "doc_signatures";
-    private static final int LOGICAL_FIELD_COUNT = 18;
-    private static final long MAX_AUTO_STOP_RECORDING_MS = 2800;
-    private static final int MAX_PARTS_PER_DOCUMENT = 50;
-    private static final long MAX_SPEECH_SEGMENT_MS = 7000;
-    private static final long MIN_AUTO_STOP_RECORDING_MS = 1200;
-    private static final long NEXT_ROUND_DELAY_MS = 0;
-    private static final double OUTER_COATING_MAX = 0.35d;
-    private static final double OUTER_COATING_MIN = 0.32d;
-    private static final double OUTER_DIAMETER_DEVIATION_MAX = 0.0d;
-    private static final double OUTER_DIAMETER_DEVIATION_MIN = -10.0d;
-    private static final double PARALLELISM_MAX = 5.0d;
-    private static final long PRE_SPEECH_TIMEOUT_MS = 3000;
-    private static final double ROUGHNESS_END_MAX = 1.0d;
-    private static final double ROUGHNESS_OUTER_MAX = 1.0d;
-    private static final String SECRET_KEY = "aqkxhHthakmb4WYtepwz9WWWwkBjKeMe";
-    private static final int SPEECH_AMPLITUDE_THRESHOLD = 560;
-    private static final long SPEECH_END_SILENCE_MS = 380;
-    private static final long SPEECH_MONITOR_INTERVAL_MS = 40;
+
+    // 实时监听模式：语音活动检测（VAD）触发片段录制与提交识别
+    /**
+     * 判停：上次检测到语音能量后需连续静音达此时长再 stop（直接影响「说完多久出字」）。
+     * 由 {@link #currentSpeechEndSilenceMs} 动态调节：识别成功略缩短、失败略延长。
+     */
+    /**
+     * 说完后的静音尾：过短易在连续口述时「句间换气」被误切句；略抬高换稳定断句。
+     * 长句开始后 {@link #SPEECH_END_SILENCE_HANGOVER_EXTRA_MS} 再追加拖尾，减轻中途卡顿断句。
+     */
+    /**
+     * 判停静音尾：压低可显著缩短「说完→stop→识别」体感延迟。
+     * 目标：在安静环境下整条链路尽力逼近约 **1s**（判停 + AAC 解码 + Vosk + HanLP；嘈杂或长句仍更长）。
+     * 换气误切风险略升：识别成功会通过 {@link #SPEECH_END_SILENCE_ADJUST_DOWN_MS} 自适应拉回。
+     */
+    private static final long SPEECH_END_SILENCE_BASE_MS = 115L;
+    private static final long MIN_SPEECH_END_SILENCE_MS = 96L;
+    private static final long MAX_SPEECH_END_SILENCE_MS = 335L;
+    /** 已持续开口超过 {@link #SPEECH_LONG_UTTERANCE_MS} 后，在自适应静音上追加的拖尾（抗口语短停顿）。 */
+    private static final long SPEECH_END_SILENCE_HANGOVER_EXTRA_MS = 38L;
+    private static final long SPEECH_LONG_UTTERANCE_MS = 1180L;
+    /** 识别成功：略缩短静音尾，加快下一轮起录。 */
+    private static final long SPEECH_END_SILENCE_ADJUST_DOWN_MS = 34L;
+    /** 识别失败：略延长尾音，避免连续失败仍维持极低延迟导致截词。 */
+    private static final long SPEECH_END_SILENCE_ADJUST_UP_MS = 22L;
+    /** VAD 采样周期：与后台 enhance 配合，略加密采样以更快判停、缩短端到端延迟。 */
+    /** 判停灵敏度优先：略加密采样以更快检测到句末静音（约 ±8ms 量级粒度）。 */
+    private static final long SPEECH_MONITOR_INTERVAL_MS = 8L;
+    /**
+     * 固定下限；实际起判阈值取 max(本值, 估计噪声底 + {@link #VAD_ABOVE_NOISE_MARGIN})。
+     * CIMO 设备麦克风增益偏小时若过高会导致永远不触发「有声」，后续离线识别被跳过。
+     */
+    private static final int SPEECH_AMPLITUDE_THRESHOLD = 395;
+    /** CIMO：再压低一档，减轻轻声起音未判「有声」→整段未送识别。 */
+    private static final int SPEECH_AMPLITUDE_THRESHOLD_CIMO = 215;
+    /** 连续有声帧数；1 配合 {@link #SPEECH_MONITOR_INTERVAL_MS} 可最快判「开始说话」，嘈杂现场可改 2。 */
     private static final int SPEECH_START_CONSECUTIVE_FRAMES = 1;
-    private static final long SPLASH_DISPLAY_MS = 1300;
-    private static final int VAD_ABOVE_NOISE_MARGIN = 300;
-    private static final float VAD_LEVEL_EMA_ALPHA = 0.34f;
-    private static final float VAD_NOISE_FLOOR_LEARN_RATE = 0.045f;
-    private static final int VAD_NOISE_SAMPLE_RAW_CAP = 520;
-    private RadioGroup appearanceRadioGroup;
-    private String audioFilePath;
-    private String baiduAccessToken;
-    private long baiduTokenExpireAtMs;
-    private View btnFormChunkNext;
-    private View btnFormChunkPrev;
+    /** 略提高权重，让能量爬升更快跟上弱声起音。 */
+    private static final float VAD_LEVEL_EMA_ALPHA = 0.58f;
+    /**
+     * 仅当原始幅度低于本值时才更新噪声底，避免中等偏弱人声在起判前被当成「环境噪声」抬高门限。
+     * 与 {@link RecordingService#getCurrentAmplitude()} 0~32767 量纲一致。
+     */
+    private static final int VAD_NOISE_SAMPLE_RAW_CAP = 600;
+    /** 较慢更新噪声底，环境偶发杂音不易把门限顶高。 */
+    /** 略减慢噪声底跟踪，避免轻声起音被当成「背景」抬高门限。 */
+    private static final float VAD_NOISE_FLOOR_LEARN_RATE = 0.038f;
+    /** 动态阈值相对噪声底的裕量；略减小以便小声越门。 */
+    private static final int VAD_ABOVE_NOISE_MARGIN = 150;
+    /** 预监听略延长，给用户小声起说更多时间。 */
+    /** 小声起说「负…」需要更长安静等待窗口，避免未起浪就 stop。 */
+    private static final long PRE_SPEECH_TIMEOUT_MS = 5000L;
+    /** 单段最长录音：過短易切碎长句；过长拖慢反馈。 */
+    private static final long MAX_SPEECH_SEGMENT_MS = 12000L;
+    /** stop 后略延迟再开下一轮；压低换更快连贯口述（仍留极小缓冲避免竞态）。 */
+    /**
+     * 连续监听：stop 后多久再起录。0 表示下一帧消息队列立即启动（无固定毫秒冷却），便于连读指令。
+     */
+    private static final long NEXT_ROUND_DELAY_MS = 0L;
+    /** VAD 未判「有声」时，若录音文件仍大于此字节则仍尝试离线识别（避免小声/机型增益导致永远不识别） */
+    /** 略降：短促小声片段也可能含「负几」，仍尝试离线解码。 */
+    private static final int MIN_AUDIO_BYTES_TO_RETRY_ASR_WITHOUT_VAD = 1408;
+    /** 启动画面全屏遮罩停留时长（资源 bg_splash） */
+    private static final long SPLASH_DISPLAY_MS = 1300L;
+
+    private ScrollView mainFormScrollView;
+    private Button exportButton;
     private Button cancelUploadButton;
-    private long cimoAllowVisibleSoftInputUntilMs;
-    private int cimoFormPageIndex;
-    private long cimoLastDataFieldTouchTimeMs;
-    private EditText cimoLastTouchedDataField;
     private Button continueUploadButton;
     private TextView finalConclusionTextView;
-    private View formAppearanceDataRow;
-    private View formAppearanceSection;
-    private View formMainCard;
-    private View formMainPanel;
-    private ViewGroup formTableBody;
-    private ViewGroup cimoFormPagedRowsHost;
-    private EditText inputCapacitance;
-    private EditText inputConicity;
-    private EditText inputEllipticity;
-    private EditText inputEndCoating;
-    private EditText inputEndRoughness;
-    private EditText inputHeight1;
-    private EditText inputHeight2;
-    private EditText inputOuterCoating;
     private EditText inputOuterDiameter1;
     private EditText inputOuterDiameter2;
     private EditText inputOuterDiameter3;
     private EditText inputOuterDiameter4;
-    private EditText inputOuterRoughness;
+    private EditText inputEllipticity;
+    private EditText inputConicity;
+    private EditText inputHeight1;
+    private EditText inputHeight2;
     private EditText inputParallelism;
-    private EditText inputVerticalDifference;
     private EditText inputWarpage;
+    private EditText inputVerticalDifference;
+    private EditText inputOuterCoating;
+    private EditText inputEndCoating;
+    private EditText inputOuterRoughness;
+    private EditText inputEndRoughness;
     private RadioGroup insulationRadioGroup;
+    private RadioButton radioInsulationGt;
+    private RadioButton radioInsulationEq;
+    private RadioButton radioInsulationLt;
+    private EditText inputCapacitance;
+    private RadioGroup appearanceRadioGroup;
+    private RadioButton radioAppearancePass;
+    private RadioButton radioAppearanceFail;
+    private TextView resultOuterDiameter;
+    private TextView resultEllipticity;
+    private TextView resultConicity;
+    private TextView resultHeight;
+    private TextView resultParallelism;
+    private TextView resultWarpage;
+    private TextView resultVerticalDifference;
+    private TextView resultOuterCoating;
+    private TextView resultEndCoating;
+    private TextView resultOuterRoughness;
+    private TextView resultEndRoughness;
+    private TextView resultInsulation;
+    private TextView resultCapacitance;
+    private TextView resultAppearance;
+
+    private ViewGroup formTableBody;
+    /** 承载检验表主卡片；CIMO 下在代码中设 weight 以配合表内行高分摊 */
+    private View formMainPanel;
+    private View formMainCard;
+    private View btnFormChunkPrev;
+    private View btnFormChunkNext;
+    private int cimoFormPageIndex;
+    /** 语音识别与系统/无障碍对「下一页」「上一页」按钮的重复触发常在百毫秒内叠加，按方向防抖避免连跳两页。 */
     private long lastCimoFormChunkNextMs;
     private long lastCimoFormChunkPrevMs;
-    private ScrollView mainFormScrollView;
-    private String pendingRecognitionAudioPath;
-    private RadioButton radioAppearanceFail;
-    private RadioButton radioAppearancePass;
-    private RadioButton radioInsulationEq;
-    private RadioButton radioInsulationGt;
-    private RadioButton radioInsulationLt;
-    private RecordingService recordingService;
-    private TextView resultAppearance;
-    private TextView resultCapacitance;
-    private TextView resultConicity;
-    private TextView resultEllipticity;
-    private TextView resultEndCoating;
-    private TextView resultEndRoughness;
-    private TextView resultHeight;
-    private TextView resultInsulation;
-    private TextView resultOuterCoating;
-    private TextView resultOuterDiameter;
-    private TextView resultOuterRoughness;
-    private TextView resultParallelism;
-    private TextView resultVerticalDifference;
-    private TextView resultWarpage;
-    private View splashOverlay;
-    private float vadLevelEma;
-    private float vadNoiseFloor;
-    private final View.OnKeyListener cimoDataFieldKeyListener = new View.OnKeyListener() { // from class: com.example.voicerecorder.MainActivity.1
-        @Override // android.view.View.OnKeyListener
+    private static final long CIMO_FORM_CHUNK_STEP_DEBOUNCE_MS = 220L;
+    private static final float CIMO_COL_WEIGHT_LABEL = 1.15f;
+    private static final float CIMO_COL_WEIGHT_DATA = 1.55f;
+    private static final float CIMO_COL_WEIGHT_RESULT = 0.75f;
+    private View formAppearanceSection;
+    /** 外观行（与 {@link #formTableBody} 内数据行并列，用于当前行高亮） */
+    private View formAppearanceDataRow;
+
+    /** CIMO：用户最后手指点过的表内 {@link EditText}，在焦点被系统/壳层抢走后仍作为数字输入目标。 */
+    private EditText cimoLastTouchedDataField;
+    private long cimoLastDataFieldTouchTimeMs;
+    /**
+     * CIMO：在时刻之前允许软键盘保持显示，用于「继续导出」等显式操作后的短暂窗口，避免与 {@link #cimoSuppressImeIfFocusWithoutPermission} 冲突。
+     */
+    private long cimoAllowVisibleSoftInputUntilMs;
+
+    private final View.OnKeyListener cimoDataFieldKeyListener = new View.OnKeyListener() {
+        @Override
         public boolean onKey(View v, int keyCode, KeyEvent event) {
+            if (!BuildConfig.CIMO_DEVICE) {
+                return false;
+            }
             if (!(v instanceof EditText)) {
                 return false;
             }
             EditText et = (EditText) v;
-            if (MainActivity.this.isMeasurementDataEditText(et)) {
-                return MainActivity.this.cimoConsumeKeyEventAsDataEntry(et, event);
-            }
-            return false;
-        }
-    };
-    private final View.OnTouchListener cimoDataFieldTouchListener = new View.OnTouchListener() { // from class: com.example.voicerecorder.MainActivity.2
-        @Override // android.view.View.OnTouchListener
-        public boolean onTouch(View v, MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && (v instanceof EditText)) {
-                EditText et = (EditText) v;
-                MainActivity.this.cimoLastTouchedDataField = et;
-                MainActivity.this.cimoLastDataFieldTouchTimeMs = System.currentTimeMillis();
-                int li = MainActivity.this.editTextToLogicalIndex(et);
-                if (li >= 0) {
-                    MainActivity.this.currentInputIndex = li;
-                    MainActivity.this.updateCurrentInputRowHighlight();
-                }
+            if (!isMeasurementDataEditText(et)) {
                 return false;
             }
+            return cimoConsumeKeyEventAsDataEntry(et, event);
+        }
+    };
+
+    private final View.OnTouchListener cimoDataFieldTouchListener = new View.OnTouchListener() {
+        @Override
+        public boolean onTouch(View v, MotionEvent event) {
+            if (!BuildConfig.CIMO_DEVICE) {
+                return false;
+            }
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && v instanceof EditText) {
+                cimoLastTouchedDataField = (EditText) v;
+                cimoLastDataFieldTouchTimeMs = System.currentTimeMillis();
+            } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                v.performClick();
+            }
             return false;
         }
     };
+
+    /**
+     * CIMO 每页固定两项（与检验表数据行顺序一致：0 外径 … 12 电容）。
+     * 末页仅表格内显示电容一行，「外观」在 {@link #formAppearanceSection}。
+     * 第二列为 -1 表示该页表格内仅第一项。
+     */
+    private static final int[][] CIMO_FORM_PAGE_ROWS = {
+            {0, 1},
+            {2, 3},
+            {4, 5},
+            {6, 7},
+            {8, 9},
+            {10, 11},
+            {12, -1},
+    };
+
+    // 语音识别相关
     private boolean isRecording = false;
+    private RecordingService recordingService;
     private boolean isServiceBound = false;
     private boolean pendingAutoStartRecording = false;
     private boolean autoStartAttempted = false;
     private boolean continuousRecognitionEnabled = false;
     private int currentInputIndex = 0;
-    private long currentAutoStopRecordingMs = BASE_AUTO_STOP_RECORDING_MS;
-    private long currentRecordingStartMs = 0;
-    private long lastSpeechDetectedMs = 0;
+    private long currentSpeechEndSilenceMs = SPEECH_END_SILENCE_BASE_MS;
+    private long currentRecordingStartMs = 0L;
+    private long lastSpeechDetectedMs = 0L;
     private int speechStartHitCount = 0;
     private boolean speechDetectedInCurrentRecording = false;
+    /** MediaRecorder.getMaxAmplitude() 的指数平滑，减弱冲击噪声。 */
+    private float vadLevelEma;
+    /** 环境噪声幅度估计（仅在未进入语音段时更新）。 */
+    private float vadNoiseFloor;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Runnable dismissSplashRunnable = new Runnable() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda7
-        @Override // java.lang.Runnable
-        public final void run() {
-            MainActivity.this.lambda$new$0();
+    private View splashOverlay;
+    private final Runnable dismissSplashRunnable = () -> {
+        if (splashOverlay != null) {
+            splashOverlay.setVisibility(View.GONE);
         }
     };
-    private final ActivityResultLauncher<String> requestRecordAudioLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), new ActivityResultCallback() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda8
-        @Override // androidx.activity.result.ActivityResultCallback
-        public final void onActivityResult(Object obj) {
-            MainActivity.this.lambda$new$1((Boolean) obj);
+
+    private final ActivityResultLauncher<String> requestRecordAudioLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    Toast.makeText(MainActivity.this, "录音权限已授予", Toast.LENGTH_SHORT).show();
+                    if (!isRecording) {
+                        showVoiceStatusToast("分项录入模式");
+                    }
+                    // 须在权限授予后启动：onCreate 里常在对话框尚未点「允许」时就调用过 requestAutoStartRecording，
+                    // 若此前错误地标记 autoStartAttempted，会导致永远不自动监听（见 requestAutoStartRecording）。
+                    requestAutoStartRecording();
+                } else {
+                    pendingAutoStartRecording = false;
+                    Toast.makeText(MainActivity.this, "录音权限被拒绝，录音功能不可用", Toast.LENGTH_LONG).show();
+                    showVoiceStatusToast("请授予录音权限");
+                    if (!ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this,
+                            Manifest.permission.RECORD_AUDIO)) {
+                        showPermissionSettingsDialog();
+                    }
+                }
+            });
+    private OfflineAsrEngine offlineAsrEngine;
+    /** 已向用户提示离线模型缺失，避免 onCreate 与识别链路重复弹出相同 Toast */
+    private boolean notifiedOfflineModelMissing;
+    /** 专用线程名 + 略提高优先级，缩短解码与 HanLP 后处理排队延迟（仍单线程避免并发乱序）。 */
+    private final ExecutorService recognitionExecutor = Executors.newSingleThreadExecutor(new ThreadFactory() {
+        @Override
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r, "voice-asr-pipeline");
+            t.setPriority(Thread.NORM_PRIORITY + 1);
+            return t;
         }
     });
-    private final OkHttpClient httpClient = new OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).writeTimeout(12, TimeUnit.SECONDS).retryOnConnectionFailure(true).build();
-    private final ExecutorService recognitionExecutor = Executors.newSingleThreadExecutor();
     private final Object recognitionLock = new Object();
     private boolean recognitionInProgress = false;
-    private long recognitionSessionId = 1;
-    private final Runnable autoStopRunnable = new Runnable() { // from class: com.example.voicerecorder.MainActivity.3
-        @Override // java.lang.Runnable
+    /** 连续多段语音 FIFO；旧逻辑仅保留最新路径会导致中间句永久丢失。 */
+    private final ArrayDeque<String> pendingRecognitionSegments = new ArrayDeque<>();
+    private static final int MAX_PENDING_ASR_SEGMENTS = 8;
+    private long recognitionSessionId = 1L;
+    /** 当前录音段内首次判「有声」的时间，用于长句拖尾断句。 */
+    private long vadSegmentFirstSpeechMs;
+    /** 本段录音仅提示一次「识别中…」，避免 Toast 与多余 post 堆积造成卡顿。 */
+    private boolean voiceListeningHintShownThisSegment;
+    private final Runnable refreshTableDebouncedRunnable = new Runnable() {
+        @Override
         public void run() {
-            if (!MainActivity.this.continuousRecognitionEnabled || !MainActivity.this.isRecording) {
+            refreshTableResultViews();
+        }
+    };
+    private static final long REFRESH_TABLE_DEBOUNCE_MS = 20L;
+    private final Runnable autoStopRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!continuousRecognitionEnabled || !isRecording) {
                 return;
             }
-            if (!MainActivity.this.isServiceBound || MainActivity.this.recordingService == null) {
-                MainActivity.this.mainHandler.postDelayed(this, MainActivity.SPEECH_MONITOR_INTERVAL_MS);
+            if (!isServiceBound || recordingService == null) {
+                mainHandler.postDelayed(this, SPEECH_MONITOR_INTERVAL_MS);
                 return;
             }
-            int rawAmplitude = MainActivity.this.recordingService.getCurrentAmplitude();
+
+            int rawAmplitude = recordingService.getCurrentAmplitude();
             long now = System.currentTimeMillis();
-            MainActivity.this.vadLevelEma = (rawAmplitude * MainActivity.VAD_LEVEL_EMA_ALPHA) + (MainActivity.this.vadLevelEma * 0.65999997f);
-            if (!MainActivity.this.speechDetectedInCurrentRecording && rawAmplitude < MainActivity.VAD_NOISE_SAMPLE_RAW_CAP) {
-                MainActivity.this.vadNoiseFloor = (MainActivity.this.vadNoiseFloor * 0.955f) + (rawAmplitude * MainActivity.VAD_NOISE_FLOOR_LEARN_RATE);
+            vadLevelEma = VAD_LEVEL_EMA_ALPHA * rawAmplitude + (1f - VAD_LEVEL_EMA_ALPHA) * vadLevelEma;
+            if (!speechDetectedInCurrentRecording && rawAmplitude < VAD_NOISE_SAMPLE_RAW_CAP) {
+                vadNoiseFloor = (1f - VAD_NOISE_FLOOR_LEARN_RATE) * vadNoiseFloor
+                        + VAD_NOISE_FLOOR_LEARN_RATE * rawAmplitude;
             }
-            int dynamicThreshold = Math.max(MainActivity.SPEECH_AMPLITUDE_THRESHOLD, (int) (MainActivity.this.vadNoiseFloor + 300.0f));
-            boolean voiceFrame = MainActivity.this.vadLevelEma >= ((float) dynamicThreshold);
+            int dynamicThreshold = Math.max(
+                    vadFloorFixedMinimum(),
+                    (int) (vadNoiseFloor + VAD_ABOVE_NOISE_MARGIN));
+            boolean voiceFrame = vadLevelEma >= dynamicThreshold;
             if (voiceFrame) {
-                MainActivity.this.speechStartHitCount++;
-                MainActivity.this.lastSpeechDetectedMs = now;
-                if (!MainActivity.this.speechDetectedInCurrentRecording && MainActivity.this.speechStartHitCount >= 1) {
-                    MainActivity.this.speechDetectedInCurrentRecording = true;
+                speechStartHitCount++;
+                lastSpeechDetectedMs = now;
+                if (!speechDetectedInCurrentRecording
+                        && speechStartHitCount >= SPEECH_START_CONSECUTIVE_FRAMES) {
+                    speechDetectedInCurrentRecording = true;
+                    if (vadSegmentFirstSpeechMs == 0L) {
+                        vadSegmentFirstSpeechMs = now;
+                    }
+                    if (!voiceListeningHintShownThisSegment) {
+                        voiceListeningHintShownThisSegment = true;
+                        showVoiceStatusToast("识别中…");
+                    }
                 }
-            } else if (!MainActivity.this.speechDetectedInCurrentRecording) {
-                MainActivity.this.speechStartHitCount = 0;
+            } else if (!speechDetectedInCurrentRecording) {
+                speechStartHitCount = 0;
             }
-            if (MainActivity.this.speechDetectedInCurrentRecording) {
-                if (now - MainActivity.this.lastSpeechDetectedMs >= MainActivity.SPEECH_END_SILENCE_MS || now - MainActivity.this.currentRecordingStartMs >= MainActivity.MAX_SPEECH_SEGMENT_MS) {
-                    MainActivity.this.stopRecording();
+
+            if (speechDetectedInCurrentRecording) {
+                long endSilenceNeeded = currentSpeechEndSilenceMs;
+                if (vadSegmentFirstSpeechMs > 0L && now - vadSegmentFirstSpeechMs >= SPEECH_LONG_UTTERANCE_MS) {
+                    endSilenceNeeded = Math.min(MAX_SPEECH_END_SILENCE_MS,
+                            currentSpeechEndSilenceMs + SPEECH_END_SILENCE_HANGOVER_EXTRA_MS);
+                }
+                if (now - lastSpeechDetectedMs >= endSilenceNeeded
+                        || now - currentRecordingStartMs >= MAX_SPEECH_SEGMENT_MS) {
+                    stopRecording();
                     return;
                 }
-            } else if (now - MainActivity.this.currentRecordingStartMs >= MainActivity.PRE_SPEECH_TIMEOUT_MS) {
-                MainActivity.this.stopRecording();
+            } else if (now - currentRecordingStartMs >= PRE_SPEECH_TIMEOUT_MS) {
+                // 预监听窗口内没检测到有效说话，丢弃该片段并开始下一轮监听
+                stopRecording();
                 return;
             }
-            MainActivity.this.mainHandler.postDelayed(this, MainActivity.SPEECH_MONITOR_INTERVAL_MS);
+            mainHandler.postDelayed(this, SPEECH_MONITOR_INTERVAL_MS);
         }
     };
+
+    // 测量数据
     private MeasurementData measurementData = new MeasurementData();
+    
+    // 规格要求
+    /** 外径四格为偏差(µm)；合格当且仅当四格均在 [min, max] 内，不取平均。 */
+    private static final double OUTER_DIAMETER_DEVIATION_MIN = -10.0;
+    private static final double OUTER_DIAMETER_DEVIATION_MAX = 0.0;
+    private static final double ELLIPTICITY_MAX = 3.0; // ≤3μm
+    private static final double CONICITY_MAX = 3.0; // ≤3μm
+    /** 高度两格为偏差(µm)；合格当且仅当两格均在 [min, max] 内，不取平均。 */
+    private static final double HEIGHT_DEVIATION_MIN = -50.0;
+    private static final double HEIGHT_DEVIATION_MAX = -10.0;
+    private static final double PARALLELISM_MAX = 5.0; // ≤5μm
+    private static final double OUTER_COATING_MIN = 0.32; // 0.32mm
+    private static final double OUTER_COATING_MAX = 0.35; // 0.35mm
+    private static final double END_COATING_MIN = 0.328; // 0.328mm
+    private static final double END_COATING_MAX = 0.345; // 0.345mm
+    private static final double ROUGHNESS_OUTER_MAX = 1.0; // ≤1.0μm
+    private static final double ROUGHNESS_END_MAX = 1.0; // ≤1.0μm
+    private static final double CAPACITANCE_MAX = 4.0; // <4nF
+    /** 绝缘性能三档（与单选 id 一致）；仅 ＞1 合格，＝1 与 ＜1 均为不合格。 */
+    private static final int INSULATION_CHOICE_LT = 0;
+    private static final int INSULATION_CHOICE_EQ = 1;
+    private static final int INSULATION_CHOICE_GT = 2;
     private boolean suppressWatcherCallback = false;
-    private final ServiceConnection recordingServiceConnection = new ServiceConnection() { // from class: com.example.voicerecorder.MainActivity.4
-        @Override // android.content.ServiceConnection
+    private static final int MAX_PARTS_PER_DOCUMENT = 50;
+    private static final String EXPORT_PREFS_NAME = "export_batch_state";
+    private static final String KEY_EXPORT_DOC_INDEX = "doc_index";
+    private static final String KEY_EXPORT_PART_COUNT = "part_count";
+    /** 曾用于拦截重复导出，已弃用；每次成功导出后清除以免旧数据残留。 */
+    private static final String LEGACY_KEY_EXPORT_DOC_SIGNATURES = "doc_signatures";
+    private static final String DRAFT_PREFS_NAME = "input_draft_state";
+    private static final String KEY_DRAFT_OUTER_1 = "outer_1";
+    private static final String KEY_DRAFT_OUTER_2 = "outer_2";
+    private static final String KEY_DRAFT_OUTER_3 = "outer_3";
+    private static final String KEY_DRAFT_OUTER_4 = "outer_4";
+    private static final String KEY_DRAFT_ELLIPTICITY = "ellipticity";
+    private static final String KEY_DRAFT_CONICITY = "conicity";
+    private static final String KEY_DRAFT_HEIGHT_1 = "height_1";
+    private static final String KEY_DRAFT_HEIGHT_2 = "height_2";
+    private static final String KEY_DRAFT_PARALLELISM = "parallelism";
+    private static final String KEY_DRAFT_WARPAGE = "warpage";
+    private static final String KEY_DRAFT_VERTICAL_DIFF = "vertical_diff";
+    private static final String KEY_DRAFT_OUTER_COATING = "outer_coating";
+    private static final String KEY_DRAFT_END_COATING = "end_coating";
+    private static final String KEY_DRAFT_OUTER_ROUGHNESS = "outer_roughness";
+    private static final String KEY_DRAFT_END_ROUGHNESS = "end_roughness";
+    private static final String KEY_DRAFT_INSULATION = "insulation_pick";
+    private static final String KEY_DRAFT_CAPACITANCE = "capacitance";
+    private static final String KEY_DRAFT_APPEARANCE = "appearance";
+    private static final String KEY_DRAFT_CURRENT_INDEX = "current_index";
+
+    private final ServiceConnection recordingServiceConnection = new ServiceConnection() {
+        @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
             RecordingService.RecordingBinder binder = (RecordingService.RecordingBinder) service;
-            MainActivity.this.recordingService = binder.getService();
-            MainActivity.this.isServiceBound = true;
-            MainActivity.this.isRecording = MainActivity.this.recordingService.isRecording();
-            if (MainActivity.this.pendingAutoStartRecording && !MainActivity.this.isRecording && MainActivity.this.hasRecordPermission()) {
-                MainActivity.this.pendingAutoStartRecording = false;
-                MainActivity.this.startRecording();
+            recordingService = binder.getService();
+            isServiceBound = true;
+            isRecording = recordingService.isRecording();
+            if (pendingAutoStartRecording && !isRecording && hasRecordPermission()) {
+                pendingAutoStartRecording = false;
+                startRecording();
             }
         }
 
-        @Override // android.content.ServiceConnection
+        @Override
         public void onServiceDisconnected(ComponentName name) {
-            MainActivity.this.isServiceBound = false;
-            MainActivity.this.recordingService = null;
-            MainActivity.this.isRecording = false;
-            MainActivity.this.showVoiceStatusToast("录音服务已断开");
+            isServiceBound = false;
+            recordingService = null;
+            isRecording = false;
+            showVoiceStatusToast("录音服务已断开");
         }
     };
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$new$0() {
-        if (this.splashOverlay != null) {
-            this.splashOverlay.setVisibility(8);
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$new$1(Boolean granted) {
-        if (granted.booleanValue()) {
-            Toast.makeText(this, "录音权限已授予", 0).show();
-            if (!this.isRecording) {
-                showVoiceStatusToast("分项录入模式");
-                return;
-            }
-            return;
-        }
-        this.pendingAutoStartRecording = false;
-        Toast.makeText(this, "录音权限被拒绝，录音功能不可用", 1).show();
-        showVoiceStatusToast("请授予录音权限");
-        if (!ActivityCompat.shouldShowRequestPermissionRationale(this, "android.permission.RECORD_AUDIO")) {
-            showPermissionSettingsDialog();
-        }
-    }
-
-    @Override // androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        this.splashOverlay = findViewById(R.id.splashOverlay);
-        if (this.splashOverlay != null) {
-            this.mainHandler.postDelayed(this.dismissSplashRunnable, SPLASH_DISPLAY_MS);
+        splashOverlay = findViewById(R.id.splashOverlay);
+        if (splashOverlay != null) {
+            attachCimoSplashDeviceScopeLabelIfNeeded();
+            mainHandler.postDelayed(dismissSplashRunnable, SPLASH_DISPLAY_MS);
         }
-        getWindow().setSoftInputMode(35);
-        this.mainFormScrollView = (ScrollView) findViewById(R.id.mainScrollView);
-        if (this.mainFormScrollView instanceof LockableScrollView) {
-            ((LockableScrollView) this.mainFormScrollView).setScrollEnabled(false);
+        if (BuildConfig.CIMO_DEVICE) {
+            // 不自动弹出软键盘；连续多轮 startRecording 也不会反复 showSoftInput（见 {@link #cimoShowSoftInputForUserResume()}）
+            // API 30+ 起 SOFT_INPUT_ADJUST_RESIZE 已过时；ADJUST_PAN 仍可避免键盘挡住焦点，且无需整窗 Insets 迁移。
+            getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         }
-        this.cancelUploadButton = (Button) findViewById(R.id.cancelUploadButton);
-        this.continueUploadButton = (Button) findViewById(R.id.continueUploadButton);
-        this.finalConclusionTextView = (TextView) findViewById(R.id.finalConclusionTextView);
-        this.appearanceRadioGroup = (RadioGroup) findViewById(R.id.appearanceRadioGroup);
-        this.radioAppearancePass = (RadioButton) findViewById(R.id.radioAppearancePass);
-        this.radioAppearanceFail = (RadioButton) findViewById(R.id.radioAppearanceFail);
-        this.resultAppearance = (TextView) findViewById(R.id.resultAppearance);
-        this.formTableBody = (ViewGroup) findViewById(R.id.formTableBody);
-        this.cimoFormPagedRowsHost = (ViewGroup) findViewById(R.id.cimoFormPagedRowsHost);
-        this.formMainPanel = findViewById(R.id.formMainPanel);
-        this.formMainCard = findViewById(R.id.formMainCard);
-        this.btnFormChunkPrev = findViewById(R.id.btnFormChunkPrev);
-        this.btnFormChunkNext = findViewById(R.id.btnFormChunkNext);
-        this.formAppearanceSection = findViewById(R.id.formAppearanceSection);
-        this.formAppearanceDataRow = findViewById(R.id.formAppearanceDataRow);
-        TextView versionSummaryText = (TextView) findViewById(R.id.versionSummaryText);
-        if (versionSummaryText != null) {
-            versionSummaryText.setText(getString(R.string.version_summary_format,
-                    BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
-            versionSummaryText.setOnClickListener(v -> showVersionAboutDialog());
+
+        mainFormScrollView = findViewById(R.id.mainScrollView);
+        if (mainFormScrollView instanceof LockableScrollView) {
+            ((LockableScrollView) mainFormScrollView).setScrollEnabled(!BuildConfig.CIMO_DEVICE);
         }
-        syncMeasurementDataFromDraftPrefs();
-        rebuildCimoFormPagedSurface();
+        exportButton = findViewById(R.id.exportButton);
+        cancelUploadButton = findViewById(R.id.cancelUploadButton);
+        continueUploadButton = findViewById(R.id.continueUploadButton);
+        finalConclusionTextView = findViewById(R.id.finalConclusionTextView);
+        inputOuterDiameter1 = findViewById(R.id.inputOuterDiameter1);
+        inputOuterDiameter2 = findViewById(R.id.inputOuterDiameter2);
+        inputOuterDiameter3 = findViewById(R.id.inputOuterDiameter3);
+        inputOuterDiameter4 = findViewById(R.id.inputOuterDiameter4);
+        inputEllipticity = findViewById(R.id.inputEllipticity);
+        inputConicity = findViewById(R.id.inputConicity);
+        inputHeight1 = findViewById(R.id.inputHeight1);
+        inputHeight2 = findViewById(R.id.inputHeight2);
+        inputParallelism = findViewById(R.id.inputParallelism);
+        inputWarpage = findViewById(R.id.inputWarpage);
+        inputVerticalDifference = findViewById(R.id.inputVerticalDifference);
+        inputOuterCoating = findViewById(R.id.inputOuterCoating);
+        inputEndCoating = findViewById(R.id.inputEndCoating);
+        inputOuterRoughness = findViewById(R.id.inputOuterRoughness);
+        inputEndRoughness = findViewById(R.id.inputEndRoughness);
+        insulationRadioGroup = findViewById(R.id.insulationRadioGroup);
+        radioInsulationGt = findViewById(R.id.radioInsulationGt);
+        radioInsulationEq = findViewById(R.id.radioInsulationEq);
+        radioInsulationLt = findViewById(R.id.radioInsulationLt);
+        inputCapacitance = findViewById(R.id.inputCapacitance);
+        appearanceRadioGroup = findViewById(R.id.appearanceRadioGroup);
+        radioAppearancePass = findViewById(R.id.radioAppearancePass);
+        radioAppearanceFail = findViewById(R.id.radioAppearanceFail);
+        resultOuterDiameter = findViewById(R.id.resultOuterDiameter);
+        resultEllipticity = findViewById(R.id.resultEllipticity);
+        resultConicity = findViewById(R.id.resultConicity);
+        resultHeight = findViewById(R.id.resultHeight);
+        resultParallelism = findViewById(R.id.resultParallelism);
+        resultWarpage = findViewById(R.id.resultWarpage);
+        resultVerticalDifference = findViewById(R.id.resultVerticalDifference);
+        resultOuterCoating = findViewById(R.id.resultOuterCoating);
+        resultEndCoating = findViewById(R.id.resultEndCoating);
+        resultOuterRoughness = findViewById(R.id.resultOuterRoughness);
+        resultEndRoughness = findViewById(R.id.resultEndRoughness);
+        resultInsulation = findViewById(R.id.resultInsulation);
+        resultCapacitance = findViewById(R.id.resultCapacitance);
+        resultAppearance = findViewById(R.id.resultAppearance);
+        formTableBody = findViewById(R.id.formTableBody);
+        formMainPanel = findViewById(R.id.formMainPanel);
+        formMainCard = findViewById(R.id.formMainCard);
+        btnFormChunkPrev = findViewById(R.id.btnFormChunkPrev);
+        btnFormChunkNext = findViewById(R.id.btnFormChunkNext);
+        formAppearanceSection = findViewById(R.id.formAppearanceSection);
+        formAppearanceDataRow = findViewById(R.id.formAppearanceDataRow);
         setupCimoFormChunkPaging();
+        if (BuildConfig.CIMO_DEVICE) {
+            attachCimoInsulationRadiosDeviceVoiceLabels();
+        }
+
         bindRecordingService();
+
+        // 初始化语音识别
         initSpeechRecognizer();
+
+        // 检查权限
         checkPermissions();
-        this.cancelUploadButton.setOnClickListener(new View.OnClickListener() { // from class: com.example.voicerecorder.MainActivity.6
-            @Override // android.view.View.OnClickListener
+
+        exportButton.setOnClickListener(new View.OnClickListener() {
+            @Override
             public void onClick(View v) {
-                MainActivity.this.cancelUploadAndRecognition();
+                exportToFile();
             }
         });
-        this.continueUploadButton.setOnClickListener(new View.OnClickListener() { // from class: com.example.voicerecorder.MainActivity.7
-            @Override // android.view.View.OnClickListener
+
+        cancelUploadButton.setOnClickListener(new View.OnClickListener() {
+            @Override
             public void onClick(View v) {
-                MainActivity.this.continueUploadAndRecognition();
+                cancelUploadAndRecognition();
             }
         });
+
+        continueUploadButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                continueUploadAndRecognition();
+            }
+        });
+
         applyOuterDiameterInputConstraints();
         applyHeightDeviationInputConstraints();
         bindAutoJudgeWatchers();
-        restoreDraftCurrentIndexFromPrefsIfAny();
+        restoreDraftInputsIfAny();
         refreshTableResultViews();
         focusInputByIndex(resolveInitialFocusIndex());
         requestAutoStartRecording();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void showVoiceStatusToast(CharSequence message) {
-        Toast.makeText(this, message, 0).show();
-    }
 
-    private void showVersionAboutDialog() {
-        String nl = "\n";
-        StringBuilder sb = new StringBuilder();
-        sb.append("版本名称：").append(BuildConfig.VERSION_NAME).append(nl);
-        sb.append("版本号：").append(BuildConfig.VERSION_CODE).append(nl);
-        sb.append("构建类型：").append(BuildConfig.BUILD_TYPE).append(nl);
-        sb.append("产品风味：").append(BuildConfig.FLAVOR).append(nl);
-        sb.append("CIMO 头戴：").append(BuildConfig.CIMO_DEVICE ? "是" : "否").append(nl);
-        sb.append("编译时间：").append(BuildConfig.BUILD_TIME).append(nl);
-        sb.append("ApplicationId：").append(BuildConfig.APPLICATION_ID);
-        String body = sb.toString();
-        ScrollView scrollView = new ScrollView(this);
-        TextView tv = new TextView(this);
-        int pad = (int) (16 * getResources().getDisplayMetrics().density + 0.5f);
-        tv.setPadding(pad, pad, pad, pad);
-        tv.setTextIsSelectable(true);
-        tv.setText(body);
-        scrollView.addView(tv);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.version_about_title)
-                .setView(scrollView)
-                .setPositiveButton(R.string.version_about_close, null)
-                .setNeutralButton(R.string.version_about_copy, (d, w) -> {
-                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("version", body));
-                        Toast.makeText(this, R.string.version_about_copied, 0).show();
-                    }
-                })
-                .show();
-    }
 
-    private void initSpeechRecognizer() {
-        if (APP_ID.trim().isEmpty() || API_KEY.trim().isEmpty() || SECRET_KEY.trim().isEmpty()) {
-            Toast.makeText(this, "百度语音配置不完整", 1).show();
+
+    private void showVoiceStatusToast(CharSequence message) {
+        if (message == null) {
+            return;
         }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
+    /** 语音连续录入时合并多次判定列刷新，减少主线程测量/布局抖动。 */
+    private void scheduleRefreshTableResultViews() {
+        mainHandler.removeCallbacks(refreshTableDebouncedRunnable);
+        mainHandler.postDelayed(refreshTableDebouncedRunnable, REFRESH_TABLE_DEBOUNCE_MS);
+    }
+
+    // 初始化语音识别器
+    private void initSpeechRecognizer() {
+        offlineAsrEngine = new OfflineAsrEngine(getApplicationContext());
+        if (!offlineAsrEngine.isModelAvailable()) {
+            continuousRecognitionEnabled = false;
+            pendingAutoStartRecording = false;
+            notifiedOfflineModelMissing = true;
+            Toast.makeText(this,
+                    "未找到离线模型：请将 Vosk 模型完整解压到 app/src/main/assets/vosk-model/（含 conf、am 等），重新编译安装",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        recognitionExecutor.execute(() -> offlineAsrEngine.warmUp());
+    }
+
+    // 处理语音命令
     private void handleVoiceCommand(String command) {
         String n = normalizeSpeechText(command);
         if (tryClearItemByVoice(n)) {
@@ -468,176 +614,426 @@ public class MainActivity extends AppCompatActivity {
         }
         if (containsNextItemCommand(command)) {
             moveFocusToNextInput();
-            return;
-        }
-        if (containsPreviousItemCommand(command)) {
+        } else if (containsPreviousItemCommand(command)) {
             moveFocusToPreviousInput();
-            return;
-        }
-        if (containsCancelUploadCommand(n)) {
+        } else if (containsCancelUploadCommand(n)) {
             cancelUploadAndRecognition();
-            return;
-        }
-        if (containsContinueUploadCommand(n)) {
+        } else if (containsContinueUploadCommand(n)) {
             continueUploadAndRecognition();
-            return;
-        }
-        if (containsExportCommand(n)) {
+        } else if (containsExportCommand(n)) {
             exportToFile();
-            return;
-        }
-        if (n.contains("判断") || n.contains("判定")) {
+        } else if (n.contains("判断") || n.contains("判定")) {
             judgeQuality();
         } else if (containsClearCommand(command)) {
             clearCurrentData();
         }
     }
 
+    // 解析测量数据（支持在同一句中按“项目+数值”录入）
     private boolean parseMeasurementData(String text) {
-        String text2 = normalizeSpeechText(text);
+        text = normalizeSpeechText(text);
+        Double value;
         boolean updated = false;
-        double[] outerValues = extractOuterDiameterValuesAfterKeywords(text2, "外径");
-        if (outerValues != null && outerValues.length > 0) {
-            fillOuterDiameterInputs(outerValues);
-            this.measurementData.setOuterDeviations(parseOuterDiameterValuesFromInputs());
-            this.currentInputIndex = Math.min(outerValues.length - 1, 3);
-            updated = true;
-        }
-        Double value = extractValueAfterKeywords(text2, "椭圆度");
-        if (value != null) {
-            this.measurementData.setEllipticity(roundToIntegerDouble(value));
-            this.currentInputIndex = 4;
-            updated = true;
-        }
-        Double value2 = extractValueAfterKeywords(text2, "圆锥度");
-        if (value2 != null) {
-            this.measurementData.setConicity(roundToIntegerDouble(value2));
-            this.currentInputIndex = 5;
-            updated = true;
-        }
-        double[] heightValues = extractHeightValuesAfterKeywords(text2, "高度");
-        if (heightValues != null && heightValues.length > 0) {
-            fillHeightInputs(heightValues);
-            this.measurementData.setHeightDeviations(parseHeightDeviationsFromInputs());
-            this.currentInputIndex = (Math.min(heightValues.length, 2) + 6) - 1;
-            updated = true;
-        }
-        Double value3 = extractValueAfterKeywords(text2, "平行度");
-        if (value3 != null) {
-            this.measurementData.setParallelism(roundToIntegerDouble(value3));
-            this.currentInputIndex = 8;
-            updated = true;
-        }
-        Double value4 = extractValueAfterKeywords(text2, "翘曲");
-        if (value4 != null) {
-            this.measurementData.setWarpage(roundToIntegerDouble(value4));
-            this.currentInputIndex = 9;
-            updated = true;
-        }
-        Double value5 = extractValueAfterKeywords(text2, "垂直差");
-        if (value5 != null) {
-            this.measurementData.setVerticalDifference(roundToIntegerDouble(value5));
-            this.currentInputIndex = 10;
-            updated = true;
-        }
-        Double value6 = extractValueAfterKeywords(text2, "外圆涂层厚度", "外圆涂厚度");
-        if (value6 != null) {
-            this.measurementData.setOuterCoatingThickness(roundToTwoDecimals(value6));
-            this.currentInputIndex = 11;
-            updated = true;
-        }
-        Double value7 = extractValueAfterKeywords(text2, "端面涂层厚度", "端面涂厚度");
-        if (value7 != null) {
-            this.measurementData.setEndCoatingThickness(roundToThreeDecimals(value7));
-            this.currentInputIndex = 12;
-            updated = true;
-        }
-        Double value8 = extractValueAfterKeywords(text2, "外圆粗糙度");
-        if (value8 != null) {
-            this.measurementData.setOuterRoughness(roundToThreeDecimals(value8));
-            this.currentInputIndex = 13;
-            updated = true;
-        }
-        Integer insulationPick = parseInsulationDiscreteFromText(text2);
+
+        // 先于粗糙度 µm 解析：避免「大于1」被当成端面粗糙度 1；误识句式见 parseInsulationPickFromRoughnessMisheardPhrase
+        Integer insulationPick = parseInsulationDiscreteFromText(text);
         if (insulationPick != null) {
             setInsulationUiSelection(insulationPick);
-            this.measurementData.setInsulationChoice(insulationPick);
-            this.currentInputIndex = 15;
+            measurementData.setInsulationChoice(insulationPick);
+            currentInputIndex = 15;
             updated = true;
         }
-        Double value9 = extractRoughnessMicrometerFromVoice(text2);
-        if (value9 != null) {
-            this.measurementData.setEndRoughness(roundToThreeDecimals(value9));
-            this.currentInputIndex = 14;
+
+        double[] outerValues = extractOuterDiameterValuesAfterKeywords(text, "外径");
+        if (outerValues != null && outerValues.length > 0) {
+            fillOuterDiameterInputs(outerValues);
+            measurementData.setOuterDeviations(parseOuterDiameterValuesFromInputs());
+            currentInputIndex = Math.min(outerValues.length - 1, 3);
             updated = true;
         }
-        Double value10 = extractValueAfterKeywords(text2, "电容");
-        if (value10 != null) {
-            this.measurementData.setCapacitance(roundToTwoDecimals(value10));
-            this.currentInputIndex = 16;
+
+        value = extractValueAfterKeywords(text, "椭圆度");
+        if (value != null) {
+            measurementData.setEllipticity(roundToIntegerDouble(value));
+            currentInputIndex = 4;
             updated = true;
         }
-        if (text2.contains("外观不合格")) {
-            this.measurementData.setAppearance(false);
-            this.currentInputIndex = 17;
-            return true;
+
+        value = extractValueAfterKeywords(text, "圆锥度");
+        if (value != null) {
+            measurementData.setConicity(roundToIntegerDouble(value));
+            currentInputIndex = 5;
+            updated = true;
         }
-        if (text2.contains("外观合格")) {
-            this.measurementData.setAppearance(true);
-            this.currentInputIndex = 17;
-            return true;
+
+        double[] heightValues = extractHeightValuesAfterKeywords(text, "高度");
+        if (heightValues != null && heightValues.length > 0) {
+            fillHeightInputs(heightValues);
+            measurementData.setHeightDeviations(parseHeightDeviationsFromInputs());
+            currentInputIndex = 6 + Math.min(heightValues.length, 2) - 1;
+            updated = true;
         }
-        if (this.currentInputIndex == 17 || isAppearanceFieldFocused()) {
-            if (text2.contains("不合格")) {
-                this.measurementData.setAppearance(false);
-                this.currentInputIndex = 17;
-                return true;
+
+        value = extractValueAfterKeywords(text, "平行度");
+        if (value != null) {
+            measurementData.setParallelism(roundToIntegerDouble(value));
+            currentInputIndex = 8;
+            updated = true;
+        }
+
+        value = extractValueAfterKeywords(text, "翘曲");
+        if (value != null) {
+            measurementData.setWarpage(roundToIntegerDouble(value));
+            currentInputIndex = 9;
+            updated = true;
+        }
+
+        value = extractValueAfterKeywords(text, "垂直差");
+        if (value != null) {
+            measurementData.setVerticalDifference(roundToIntegerDouble(value));
+            currentInputIndex = 10;
+            updated = true;
+        }
+
+        value = filterHallucinatedZeroMeasurement(extractValueAfterKeywords(text, "外圆涂层厚度", "外圆涂厚度"), text,
+                11);
+        if (value != null) {
+            value = coerceNonNegativeVoiceMeasurement(value, text, 11);
+            measurementData.setOuterCoatingThickness(roundToTwoDecimals(value));
+            currentInputIndex = 11;
+            updated = true;
+        }
+
+        value = filterHallucinatedZeroMeasurement(extractValueAfterKeywords(text, "端面涂层厚度", "端面涂厚度"), text,
+                12);
+        if (value != null) {
+            value = coerceNonNegativeVoiceMeasurement(value, text, 12);
+            measurementData.setEndCoatingThickness(roundToThreeDecimals(value));
+            currentInputIndex = 12;
+            updated = true;
+        }
+
+        // 已录入绝缘档位时，不再从同一句里抽取粗糙度 µm（避免「绝缘大于1」误带粗糙度关键词时覆写焦点与读数）
+        if (insulationPick == null) {
+            value = filterHallucinatedZeroMeasurement(extractValueAfterKeywords(text, "外圆粗糙度"), text, 13);
+            if (value != null) {
+                value = coerceNonNegativeVoiceMeasurement(value, text, 13);
+                measurementData.setOuterRoughness(roundToThreeDecimals(value));
+                currentInputIndex = 13;
+                updated = true;
             }
-            if (text2.contains("合格")) {
-                this.measurementData.setAppearance(true);
-                this.currentInputIndex = 17;
-                return true;
+
+            // 须在绝缘解析之后；关键词后的片段若为绝缘档位描述，不可把「大于1」等里的数字当 µm
+            value = filterHallucinatedZeroMeasurement(extractRoughnessMicrometerFromVoice(text), text, 14);
+            if (value != null) {
+                value = coerceNonNegativeVoiceMeasurement(value, text, 14);
+                measurementData.setEndRoughness(roundToThreeDecimals(value));
+                currentInputIndex = 14;
+                updated = true;
             }
-            return updated;
+        }
+
+        value = filterHallucinatedZeroMeasurement(extractValueAfterKeywords(text, "电容量", "电容"), text, 16);
+        if (value != null) {
+            value = coerceNonNegativeVoiceMeasurement(value, text, 16);
+            measurementData.setCapacitance(roundToTwoDecimals(value));
+            currentInputIndex = 16;
+            updated = true;
+        }
+
+        if (text.contains("外观不合格")) {
+            measurementData.setAppearance(false);
+            currentInputIndex = 17;
+            updated = true;
+        } else if (text.contains("外观合格")) {
+            measurementData.setAppearance(true);
+            currentInputIndex = 17;
+            updated = true;
+        } else {
+            // 最后一项支持直接说“合格/不合格”
+            if (currentInputIndex == 17 || isAppearanceFieldFocused()) {
+                if (text.contains("不合格")) {
+                    measurementData.setAppearance(false);
+                    currentInputIndex = 17;
+                    updated = true;
+                } else if (text.contains("合格")) {
+                    measurementData.setAppearance(true);
+                    currentInputIndex = 17;
+                    updated = true;
+                }
+            }
+        }
+        // 同一句里若已解析绝缘档位，焦点必须留在绝缘行；勿被后面的粗糙度/电容等分支改成 14、16
+        if (insulationPick != null) {
+            currentInputIndex = 15;
         }
         return updated;
     }
 
     private Double extractValueAfterKeywords(String text, String... keywords) {
-        int length = keywords.length;
-        for (int i = 0; i < length; i++) {
-            String keyword = keywords[i];
+        for (String keyword : keywords) {
             int idx = text.indexOf(keyword);
-            if (idx >= 0) {
-                String tail = normalizeChineseNumbers(normalizeSpokenMinusForNumberParse(normalizeDecimalSeparators(normalizeFullwidthNumberCharsToAscii(text.substring(keyword.length() + idx)))));
-                Matcher matcher = Pattern.compile("[-+]?\\d*\\.?\\d+").matcher(tail);
-                if (matcher.find()) {
-                    try {
-                        return Double.valueOf(Double.parseDouble(matcher.group()));
-                    } catch (NumberFormatException e) {
-                    }
-                } else {
-                    continue;
-                }
+            if (idx < 0) continue;
+            String rawTail = text.substring(idx + keyword.length());
+            if ("电容".equals(keyword) || "电容量".equals(keyword)) {
+                rawTail = stripLeadingCapacitanceTailNoise(rawTail);
+            }
+            String tail = normalizeChineseNumbers(
+                    normalizeSpokenMinusForNumberParse(
+                            normalizeDecimalSeparators(
+                                    normalizeFullwidthNumberCharsToAscii(rawTail))));
+            Double picked = pickBestAsciiDecimalFromTail(tail);
+            if (picked != null) {
+                return picked;
             }
         }
         return null;
     }
 
+    /**
+     * 同一尾部可能匹配到多个数字（如杂质「3」与完整「3.25」）；电容等场景优先带小数且更长的匹配。
+     */
+    private static Double pickBestAsciiDecimalFromTail(String tail) {
+        if (tail == null || tail.isEmpty()) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("[-+]?\\d+(?:\\.\\d+)?").matcher(tail);
+        ArrayList<String> groups = new ArrayList<>(6);
+        while (matcher.find()) {
+            groups.add(matcher.group());
+        }
+        if (groups.isEmpty()) {
+            return null;
+        }
+        ArrayList<String> candidates = new ArrayList<>(groups);
+        if (candidates.size() > 1) {
+            candidates.removeIf(g -> g.matches("^[-+]?0(?:\\.0+)?$"));
+        }
+        if (candidates.isEmpty()) {
+            candidates = groups;
+        }
+        String best = null;
+        int bestRank = -1;
+        for (String g : candidates) {
+            int rank = g.length();
+            int dot = g.indexOf('.');
+            if (dot >= 0) {
+                rank += 1000;
+                int fracLen = g.length() - dot - 1;
+                rank += fracLen * 80;
+            }
+            if (rank > bestRank) {
+                bestRank = rank;
+                best = g;
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        try {
+            return Double.parseDouble(best);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * 「电容三点五」「电容量为三点五」等：去掉紧跟在关键词后的量词/引导字，避免 normalizeChineseNumbers 无法整块匹配。
+     */
+    private static String stripLeadingCapacitanceTailNoise(String rawTail) {
+        if (rawTail == null || rawTail.isEmpty()) {
+            return rawTail;
+        }
+        String t = rawTail;
+        while (!t.isEmpty()) {
+            char c = t.charAt(0);
+            if (c == '量' || c == '值' || c == '为' || c == '是' || c == '：' || c == ':' || c == '比') {
+                t = t.substring(1);
+                continue;
+            }
+            break;
+        }
+        return t;
+    }
+
+    /** 涂层/粗糙度/nF 电容等字段业务语义为非负；仅当口述「负/减/零下」时保留负解析结果。 */
+    private static boolean isNonNegativeVoiceMeasurementLogicalIndex(int logicalIndex) {
+        return (logicalIndex >= 11 && logicalIndex <= 14) || logicalIndex == 16;
+    }
+
+    private static boolean hasExplicitSpokenMinusIntent(String normalizedSpeechText) {
+        if (normalizedSpeechText == null || normalizedSpeechText.isEmpty()) {
+            return false;
+        }
+        return normalizedSpeechText.contains("负")
+                || normalizedSpeechText.contains("减")
+                || normalizedSpeechText.contains("零下");
+    }
+
+    private Double coerceNonNegativeVoiceMeasurement(Double value, String fullNormalizedSpeech, int logicalIndex) {
+        if (value == null || value >= 0.0) {
+            return value;
+        }
+        if (!isNonNegativeVoiceMeasurementLogicalIndex(logicalIndex)) {
+            return value;
+        }
+        if (hasExplicitSpokenMinusIntent(fullNormalizedSpeech)) {
+            return value;
+        }
+        return Math.abs(value);
+    }
+
+    /**
+     * ASR 噪声常解码为单独「0/零」且无其它数位；若仍写入会覆盖正确读数。有「点」、非零阿拉伯/中文数位、或完整测量项关键词时不丢弃。
+     *
+     * @param logicalFieldHint 当前项索引；若已知为涂层/粗糙度/电容等（{@link #isVoiceDecimalMergeLogicalIndex}），则不看
+     *                         {@link MeasurementVoiceKeywords#CLAUSE_BOUNDARY_TERMS} 的「放行」，避免「电容零」类仅含项目词无实质读数仍写入 0。
+     */
+    private boolean shouldDiscardHallucinatedZeroVoice(String normalizedSpeech, String asciiNumericToken,
+            int logicalFieldHint) {
+        if (normalizedSpeech == null || asciiNumericToken == null) {
+            return false;
+        }
+        String tok = asciiNumericToken.trim();
+        if (!tok.matches("^-?0(?:\\.0+)?$")) {
+            return false;
+        }
+        String s = normalizedSpeech.trim();
+        if (isVoiceDecimalMergeLogicalIndex(logicalFieldHint)) {
+            if (s.contains("点")) {
+                return false;
+            }
+            if (Pattern.compile("[1-9１-９]").matcher(s).find()) {
+                return false;
+            }
+            if (containsChineseNonZeroNumeralChar(s)) {
+                return false;
+            }
+            return true;
+        }
+        // 整句仅有空白与「零」类符号，无小数点、无项目词 → 多为解码噪声，勿写入 0
+        if (!s.contains("点")) {
+            if (s.matches("^[零〇0０\\s]+$")) {
+                return true;
+            }
+            if (s.length() <= 8 && s.matches("^[零〇0０\\s,.…，。、]+$")) {
+                return true;
+            }
+        }
+        if (s.contains("点")) {
+            return false;
+        }
+        if (Pattern.compile("[1-9１-９]").matcher(s).find()) {
+            return false;
+        }
+        if (containsChineseNonZeroNumeralChar(s)) {
+            return false;
+        }
+        for (String kw : MeasurementVoiceKeywords.CLAUSE_BOUNDARY_TERMS) {
+            if (s.contains(kw)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean shouldDiscardHallucinatedZeroVoice(String normalizedSpeech, String asciiNumericToken) {
+        return shouldDiscardHallucinatedZeroVoice(normalizedSpeech, asciiNumericToken, -1);
+    }
+
+    private static boolean containsChineseNonZeroNumeralChar(String s) {
+        final String cn = "一二三四五六七八九十百千两幺";
+        for (int i = 0; i < s.length(); i++) {
+            if (cn.indexOf(s.charAt(i)) >= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 解析结果为 0 且整句像幻觉时放弃本次数值，避免录入框被刷成 0。 */
+    private Double filterHallucinatedZeroMeasurement(Double value, String fullNormalizedSpeech, int logicalFieldHint) {
+        if (value == null || Math.abs(value) > 1e-12) {
+            return value;
+        }
+        if (fullNormalizedSpeech != null) {
+            String fs = fullNormalizedSpeech.trim();
+            if (!fs.contains("点") && fs.matches("^[零〇0０\\s]+$")) {
+                return null;
+            }
+        }
+        if (shouldDiscardHallucinatedZeroVoice(fullNormalizedSpeech, "0", logicalFieldHint)) {
+            return null;
+        }
+        return value;
+    }
+
+    private Double filterHallucinatedZeroMeasurement(Double value, String fullNormalizedSpeech) {
+        return filterHallucinatedZeroMeasurement(value, fullNormalizedSpeech, -1);
+    }
+
+    /**
+     * 格式化后界面将显示纯 0（如 0 / 0.00），且口述不含可信数位时拒绝写入（堵住 parse 已放行但文本仍像幻觉的路径）。
+     */
+    private boolean shouldRejectVoiceZeroFormattedDisplay(String formattedDisplay, String normalizedSpeechForGate,
+            int logicalFieldHint) {
+        if (formattedDisplay == null || normalizedSpeechForGate == null) {
+            return false;
+        }
+        String f = formattedDisplay.trim();
+        if (!f.matches("^[-+]?0(?:\\.0+)?$")) {
+            return false;
+        }
+        return shouldDiscardHallucinatedZeroVoice(normalizedSpeechForGate, "0", logicalFieldHint);
+    }
+
+    private boolean shouldRejectVoiceZeroFormattedDisplay(String formattedDisplay, String normalizedSpeechForGate) {
+        return shouldRejectVoiceZeroFormattedDisplay(formattedDisplay, normalizedSpeechForGate, -1);
+    }
+
+    /**
+     * 纯数字口令写入 EditText 前：去掉非负字段上 ASR 幻觉 ASCII 负号（无口述「负/减/零下」时）。
+     */
+    private static String sanitizeUnsignedNumericTokenForVoice(String numericToken, String normalizedSpeech,
+            int logicalIndex) {
+        if (numericToken == null || numericToken.isEmpty()) {
+            return numericToken;
+        }
+        if (!isNonNegativeVoiceMeasurementLogicalIndex(logicalIndex)) {
+            return numericToken;
+        }
+        if (hasExplicitSpokenMinusIntent(normalizedSpeech)) {
+            return numericToken;
+        }
+        if (numericToken.startsWith("-")) {
+            return numericToken.substring(1);
+        }
+        return numericToken;
+    }
+
+    /**
+     * 端面/断面粗糙度 µm；若紧跟在关键词后的内容含绝缘性能用语，勿把比较符后的 1 当成粗糙度读数
+     * （例如「端面粗糙度绝缘性能大于1」）。
+     */
     private Double extractRoughnessMicrometerFromVoice(String text) {
-        Double v;
         if (text == null || text.isEmpty()) {
             return null;
         }
-        String[] strArr = {"端面粗糙度", "断面粗糙度"};
-        for (int i = 0; i < 2; i++) {
-            String kw = strArr[i];
+        if (parseInsulationPickFromRoughnessMisheardPhrase(text) != null) {
+            return null;
+        }
+        for (String kw : new String[]{"端面粗糙度", "断面粗糙度"}) {
             int idx = text.indexOf(kw);
-            if (idx >= 0) {
-                String tail = text.substring(kw.length() + idx);
-                if (!containsInsulationPerformanceKeyword(tail) && (v = extractValueAfterKeywords(text, kw)) != null) {
-                    return v;
-                }
+            if (idx < 0) {
+                continue;
+            }
+            String tail = text.substring(idx + kw.length());
+            if (containsInsulationPerformanceKeyword(tail)) {
+                continue;
+            }
+            Double v = extractValueAfterKeywords(text, kw);
+            if (v != null) {
+                return v;
             }
         }
         return null;
@@ -646,183 +1042,343 @@ public class MainActivity extends AppCompatActivity {
     private double[] extractOuterDiameterValuesAfterKeywords(String text, String... keywords) {
         for (String keyword : keywords) {
             int idx = text.indexOf(keyword);
-            if (idx >= 0) {
-                String tail = normalizeChineseNumbers(normalizeSpokenMinusForNumberParse(normalizeDecimalSeparators(normalizeFullwidthNumberCharsToAscii(text.substring(keyword.length() + idx)))));
-                Matcher matcher = Pattern.compile("[-+]?\\d*\\.?\\d+").matcher(cutByNextMeasurementKeyword(tail));
-                int count = 0;
-                double[] values = new double[4];
-                while (matcher.find() && count < 4) {
-                    try {
-                        values[count] = Double.parseDouble(matcher.group());
-                        count++;
-                    } catch (NumberFormatException e) {
+            if (idx < 0) {
+                continue;
+            }
+            int clauseStart = endIndexAfterLastMeasurementKeywordBefore(text, idx);
+            String clauseBefore = text.substring(clauseStart, idx);
+
+            String rawTail = text.substring(idx + keyword.length());
+            String tail = normalizeSegmentForNumericParse(rawTail);
+            tail = MeasurementVoiceKeywords.cutTailBeforeNextMeasurementTerm(tail);
+
+            List<Double> fromTail = new ArrayList<>(4);
+            Matcher matcher = Pattern.compile("[-+]?\\d+(?:\\.\\d+)?").matcher(tail);
+            while (matcher.find() && fromTail.size() < 4) {
+                try {
+                    fromTail.add(Double.parseDouble(matcher.group()));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+
+            Double prefixNeg = extractExplicitTrailingNegativeBeforeKeyword(clauseBefore);
+            if (!fromTail.isEmpty()) {
+                if (prefixNeg != null) {
+                    List<Double> merged = new ArrayList<>(4);
+                    merged.add(prefixNeg);
+                    for (double d : fromTail) {
+                        if (merged.size() >= 4) {
+                            break;
+                        }
+                        merged.add(d);
                     }
+                    return applyOuterDiameterDeviationSignConvention(doublesFromList(merged));
                 }
-                if (count > 0) {
-                    double[] result = new double[count];
-                    System.arraycopy(values, 0, result, 0, count);
-                    return result;
-                }
+                return applyOuterDiameterDeviationSignConvention(doublesFromList(fromTail));
+            }
+
+            Double only = extractSingleClauseNumberForEmptyKeywordTail(clauseBefore);
+            if (only != null) {
+                return applyOuterDiameterDeviationSignConvention(new double[]{only});
             }
         }
         return null;
     }
 
-    private void fillOuterDiameterInputs(double[] values) {
-        EditText[] fields = getOuterDiameterInputFields();
-        this.suppressWatcherCallback = true;
-        for (int i = 0; i < fields.length; i++) {
-            if (fields[i] == null) {
+    /**
+     * 外径四格合格区间为各格 [-10, 0] µm。口语常漏「负」，ASR 得到 +5、+10 等正数；
+     * 按偏差语义收回为负值（已是负数或 0 不改；大于 10 的正数保留以免掩盖异常读数）。
+     */
+    private static double[] applyOuterDiameterDeviationSignConvention(double[] values) {
+        if (values == null || values.length == 0) {
+            return values;
+        }
+        double[] out = new double[values.length];
+        for (int i = 0; i < values.length; i++) {
+            double v = values[i];
+            if (Double.isNaN(v) || Double.isInfinite(v)) {
+                out[i] = v;
                 continue;
             }
-            if (values != null && i < values.length) {
+            if (v > 0d) {
+                long rv = Math.round(v);
+                // 合格带 [-10,0]：口语/浮点下的 +10、+9.8 等收成整数负偏差；已是 -10 的不进入此分支。
+                if (rv >= 1L && rv <= 10L) {
+                    out[i] = -rv;
+                    continue;
+                }
+            }
+            out[i] = v;
+        }
+        return out;
+    }
+
+    private void fillOuterDiameterInputs(double[] values) {
+        EditText[] fields = getOuterDiameterInputFields();
+        suppressWatcherCallback = true;
+        for (int i = 0; i < fields.length; i++) {
+            if (i < values.length) {
                 fields[i].setText(String.valueOf(Math.round(values[i])));
             } else {
                 fields[i].setText("");
             }
         }
-        this.suppressWatcherCallback = false;
+        suppressWatcherCallback = false;
     }
 
     private double[] extractHeightValuesAfterKeywords(String text, String... keywords) {
         for (String keyword : keywords) {
             int idx = text.indexOf(keyword);
-            if (idx >= 0) {
-                String tail = normalizeChineseNumbers(normalizeSpokenMinusForNumberParse(normalizeDecimalSeparators(normalizeFullwidthNumberCharsToAscii(text.substring(keyword.length() + idx)))));
-                Matcher matcher = Pattern.compile("[-+]?\\d*\\.?\\d+").matcher(cutByNextMeasurementKeyword(tail));
-                int count = 0;
-                double[] values = new double[2];
-                while (matcher.find() && count < 2) {
-                    try {
-                        values[count] = Double.parseDouble(matcher.group());
-                        count++;
-                    } catch (NumberFormatException e) {
+            if (idx < 0) {
+                continue;
+            }
+            int clauseStart = endIndexAfterLastMeasurementKeywordBefore(text, idx);
+            String clauseBefore = text.substring(clauseStart, idx);
+
+            String rawTail = text.substring(idx + keyword.length());
+            String tail = normalizeSegmentForNumericParse(rawTail);
+            tail = MeasurementVoiceKeywords.cutTailBeforeNextMeasurementTerm(tail);
+
+            List<Double> fromTail = new ArrayList<>(2);
+            Matcher matcher = Pattern.compile("[-+]?\\d+(?:\\.\\d+)?").matcher(tail);
+            while (matcher.find() && fromTail.size() < 2) {
+                try {
+                    fromTail.add(Double.parseDouble(matcher.group()));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+
+            Double prefixNeg = extractExplicitTrailingNegativeBeforeKeyword(clauseBefore);
+            if (!fromTail.isEmpty()) {
+                if (prefixNeg != null) {
+                    List<Double> merged = new ArrayList<>(2);
+                    merged.add(prefixNeg);
+                    for (double d : fromTail) {
+                        if (merged.size() >= 2) {
+                            break;
+                        }
+                        merged.add(d);
                     }
+                    return doublesFromList(merged);
                 }
-                if (count > 0) {
-                    double[] result = new double[count];
-                    System.arraycopy(values, 0, result, 0, count);
-                    return result;
-                }
+                return doublesFromList(fromTail);
+            }
+
+            Double only = extractSingleClauseNumberForEmptyKeywordTail(clauseBefore);
+            if (only != null) {
+                return new double[]{only};
             }
         }
         return null;
     }
 
-    private void fillHeightInputs(double[] values) {
-        if (this.inputHeight1 == null || this.inputHeight2 == null) {
-            return;
+    /**
+     * 将「负 / 减 / 零下 / Unicode 减号 + 数字」先规范化再解析，支持关键词出现在数字之后（如「负五外径」「-3高度」）。
+     */
+    private String normalizeSegmentForNumericParse(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
         }
-        this.suppressWatcherCallback = true;
-        if (values != null && values.length != 0) {
-            if (values.length != 1) {
-                this.inputHeight1.setText(String.valueOf(Math.round(values[0])));
-                this.inputHeight2.setText(String.valueOf(Math.round(values[1])));
-            } else {
-                String s = String.valueOf(Math.round(values[0]));
-                this.inputHeight1.setText(s);
-                this.inputHeight2.setText(s);
+        // ASR 常在「零点三五」的数字块间插入空格，导致拆成多个短 token、小数解析失败或误抽成孤立 0
+        String collapsed = raw.replaceAll(
+                "(?<=[零〇一二两三四五六七八九十百千万点])\\s+(?=[零〇一二两三四五六七八九十百千万点,.])",
+                "");
+        return normalizeChineseNumbers(
+                normalizeSpokenMinusForNumberParse(
+                        normalizeDecimalSeparators(
+                                normalizeFullwidthNumberCharsToAscii(collapsed))));
+    }
+
+    /**
+     * 取当前关键词与上一测量项关键词之间的片段起点，避免「椭圆度三外径」把「三」误当成外径前导数。
+     */
+    private int endIndexAfterLastMeasurementKeywordBefore(String text, int endExclusive) {
+        return MeasurementVoiceKeywords.endAfterLastClauseBoundaryBefore(text, endExclusive);
+    }
+
+    /**
+     * 关键词前紧邻子句在规范化后以 ASCII 负号结尾的数字（由「负、减、零下」等转化而来）。
+     */
+    private Double extractExplicitTrailingNegativeBeforeKeyword(String clauseBeforeRaw) {
+        if (clauseBeforeRaw == null || clauseBeforeRaw.trim().isEmpty()) {
+            return null;
+        }
+        String n = normalizeSegmentForNumericParse(clauseBeforeRaw.trim());
+        Matcher m = Pattern.compile("(-\\d+(?:\\.\\d+)?)\\s*$").matcher(n);
+        if (!m.find()) {
+            return null;
+        }
+        try {
+            return Double.parseDouble(m.group(1));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * 关键词后无数字时，若前面短句仅为一条读数（含「负五」「零下10」「-3」规范化结果），则作为该测项读数。
+     */
+    private Double extractSingleClauseNumberForEmptyKeywordTail(String clauseBeforeRaw) {
+        if (clauseBeforeRaw == null || clauseBeforeRaw.trim().isEmpty()) {
+            return null;
+        }
+        String t = clauseBeforeRaw.trim();
+        String n = normalizeSegmentForNumericParse(t);
+        if (n.isEmpty()) {
+            return null;
+        }
+        try {
+            if (n.matches("-\\d+(?:\\.\\d+)?")) {
+                return Double.parseDouble(n);
             }
-        } else {
-            this.inputHeight1.setText("");
-            this.inputHeight2.setText("");
+            if (t.length() <= 14 && n.matches("[+]?\\d+(?:\\.\\d+)?")) {
+                return Double.parseDouble(n);
+            }
+            return null;
+        } catch (NumberFormatException ignored) {
+            return null;
         }
-        this.suppressWatcherCallback = false;
+    }
+
+    private static double[] doublesFromList(List<Double> list) {
+        double[] out = new double[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            out[i] = list.get(i);
+        }
+        return out;
+    }
+
+    private void fillHeightInputs(double[] values) {
+        suppressWatcherCallback = true;
+        if (values == null || values.length == 0) {
+            inputHeight1.setText("");
+            inputHeight2.setText("");
+        } else if (values.length == 1) {
+            String s = String.valueOf(Math.round(values[0]));
+            inputHeight1.setText(s);
+            inputHeight2.setText(s);
+        } else {
+            inputHeight1.setText(String.valueOf(Math.round(values[0])));
+            inputHeight2.setText(String.valueOf(Math.round(values[1])));
+        }
+        suppressWatcherCallback = false;
     }
 
     private Integer readInsulationFromUi() {
-        if (this.insulationRadioGroup != null) {
-            int id = this.insulationRadioGroup.getCheckedRadioButtonId();
-            if (id == R.id.radioInsulationGt) {
-                return 2;
-            }
-            if (id == R.id.radioInsulationEq) {
-                return 1;
-            }
-            return id == R.id.radioInsulationLt ? 0 : null;
+        if (insulationRadioGroup == null) {
+            return null;
         }
-        return this.measurementData != null ? this.measurementData.getInsulationChoice() : null;
+        int id = insulationRadioGroup.getCheckedRadioButtonId();
+        if (id == R.id.radioInsulationGt) {
+            return INSULATION_CHOICE_GT;
+        }
+        if (id == R.id.radioInsulationEq) {
+            return INSULATION_CHOICE_EQ;
+        }
+        if (id == R.id.radioInsulationLt) {
+            return INSULATION_CHOICE_LT;
+        }
+        return null;
     }
 
     private Boolean readAppearanceFromUi() {
-        if (this.appearanceRadioGroup == null) {
+        if (appearanceRadioGroup == null) {
             return null;
         }
-        int id = this.appearanceRadioGroup.getCheckedRadioButtonId();
+        int id = appearanceRadioGroup.getCheckedRadioButtonId();
         if (id == R.id.radioAppearancePass) {
             return true;
         }
-        return id == R.id.radioAppearanceFail ? false : null;
+        if (id == R.id.radioAppearanceFail) {
+            return false;
+        }
+        return null;
     }
 
     private void setInsulationUiSelection(Integer choice) {
-        if (this.insulationRadioGroup == null) {
+        if (insulationRadioGroup == null) {
             return;
         }
         if (choice == null) {
             clearInsulationUiSelection();
             return;
         }
-        this.suppressWatcherCallback = true;
-        switch (choice.intValue()) {
-            case 0:
-                this.radioInsulationLt.setChecked(true);
-                break;
-            case 1:
-                this.radioInsulationEq.setChecked(true);
-                break;
-            case 2:
-                this.radioInsulationGt.setChecked(true);
-                break;
-            default:
-                this.insulationRadioGroup.clearCheck();
-                break;
+        boolean outerSuppress = suppressWatcherCallback;
+        suppressWatcherCallback = true;
+        try {
+            switch (choice) {
+                case INSULATION_CHOICE_GT:
+                    radioInsulationGt.setChecked(true);
+                    break;
+                case INSULATION_CHOICE_EQ:
+                    radioInsulationEq.setChecked(true);
+                    break;
+                case INSULATION_CHOICE_LT:
+                    radioInsulationLt.setChecked(true);
+                    break;
+                default:
+                    insulationRadioGroup.clearCheck();
+                    break;
+            }
+        } finally {
+            suppressWatcherCallback = outerSuppress;
         }
-        this.suppressWatcherCallback = false;
     }
 
     private void clearInsulationUiSelection() {
-        if (this.insulationRadioGroup == null) {
+        if (insulationRadioGroup == null) {
             return;
         }
-        this.suppressWatcherCallback = true;
-        this.insulationRadioGroup.clearCheck();
-        this.suppressWatcherCallback = false;
+        boolean outerSuppress = suppressWatcherCallback;
+        suppressWatcherCallback = true;
+        try {
+            insulationRadioGroup.clearCheck();
+        } finally {
+            suppressWatcherCallback = outerSuppress;
+        }
     }
 
     private void setAppearanceUiSelection(Boolean appearance) {
-        if (this.appearanceRadioGroup == null) {
+        if (appearanceRadioGroup == null) {
             return;
         }
-        this.suppressWatcherCallback = true;
-        if (appearance == null) {
-            this.appearanceRadioGroup.clearCheck();
-        } else if (Boolean.TRUE.equals(appearance)) {
-            this.radioAppearancePass.setChecked(true);
-        } else {
-            this.radioAppearanceFail.setChecked(true);
+        boolean outerSuppress = suppressWatcherCallback;
+        suppressWatcherCallback = true;
+        try {
+            if (appearance == null) {
+                appearanceRadioGroup.clearCheck();
+            } else if (Boolean.TRUE.equals(appearance)) {
+                radioAppearancePass.setChecked(true);
+            } else {
+                radioAppearanceFail.setChecked(true);
+            }
+        } finally {
+            suppressWatcherCallback = outerSuppress;
         }
-        this.suppressWatcherCallback = false;
     }
 
     private void clearAppearanceUiSelection() {
-        if (this.appearanceRadioGroup == null) {
+        if (appearanceRadioGroup == null) {
             return;
         }
-        this.suppressWatcherCallback = true;
-        this.appearanceRadioGroup.clearCheck();
-        this.suppressWatcherCallback = false;
+        boolean outerSuppress = suppressWatcherCallback;
+        suppressWatcherCallback = true;
+        try {
+            appearanceRadioGroup.clearCheck();
+        } finally {
+            suppressWatcherCallback = outerSuppress;
+        }
     }
 
     private boolean isInsulationInputFocusedOrSelected() {
-        if (this.insulationRadioGroup == null) {
-            return false;
-        }
         View c = getCurrentFocus();
         if (c == null) {
             return false;
         }
-        return c == this.radioInsulationGt || c == this.radioInsulationEq || c == this.radioInsulationLt || c.getParent() == this.insulationRadioGroup;
+        if (c == radioInsulationGt || c == radioInsulationEq || c == radioInsulationLt) {
+            return true;
+        }
+        return c.getParent() == insulationRadioGroup;
     }
 
     private boolean isAppearanceInputFocusedOrSelected() {
@@ -830,9 +1386,15 @@ public class MainActivity extends AppCompatActivity {
         if (c == null) {
             return false;
         }
-        return c == this.radioAppearancePass || c == this.radioAppearanceFail || c.getParent() == this.appearanceRadioGroup;
+        if (c == radioAppearancePass || c == radioAppearanceFail) {
+            return true;
+        }
+        return c.getParent() == appearanceRadioGroup;
     }
 
+    /**
+     * 语音是否指向「绝缘性能」条目（含 ASR 漏掉「绝」字时的「缘性能」，以及完整「绝缘性能」子串）。
+     */
     private static boolean containsInsulationPerformanceKeyword(String text) {
         if (text == null || text.isEmpty()) {
             return false;
@@ -840,44 +1402,171 @@ public class MainActivity extends AppCompatActivity {
         return text.contains("绝缘") || text.contains("缘性能");
     }
 
+    /**
+     * 当前语音应写入绝缘单选行（逻辑项 15 或焦点在绝缘 RadioGroup），而非残留焦点的某个 EditText。
+     */
+    private boolean isVoiceRoutingTargetInsulationRow() {
+        return currentInputIndex == 15 || isInsulationInputFocusedOrSelected();
+    }
+
+    /**
+     * 文本是否匹配绝缘三档之一（用于绝缘行守门，避免数字落入其它输入框）。
+     */
+    private boolean matchesInsulationDiscreteTierPhrase(String text) {
+        if (text == null || text.isEmpty()) {
+            return false;
+        }
+        String t = normalizeInsulationCompareOneAsr(text);
+        return insulationTextMeansLessThanOne(t)
+                || insulationTextMeansEqualOne(t)
+                || insulationTextMeansGreaterThanOne(t);
+    }
+
+    /**
+     * 识别绝缘为 ＞1、＝1、＜1 三档。text 为 {@link #normalizeSpeechText} 之后的内容。
+     */
     private Integer parseInsulationDiscreteFromText(String text) {
-        int li;
-        int li2;
         if (text == null || text.isEmpty()) {
             return null;
         }
+        text = normalizeInsulationCompareOneAsr(text);
+        Integer misheardRoughInsulation = parseInsulationPickFromRoughnessMisheardPhrase(text);
+        if (misheardRoughInsulation != null) {
+            return misheardRoughInsulation;
+        }
+        // CIMO：短句三档在无异项测量关键词时直接映射（应用内离线识别；不靠眼镜全局语音命中绝缘控件）。
+        if (BuildConfig.CIMO_DEVICE
+                && matchesInsulationDiscreteTierPhrase(text)
+                && !containsConflictingMeasurementKeywordForInsulationVoice(text)) {
+            if (insulationTextMeansLessThanOne(text)) {
+                return INSULATION_CHOICE_LT;
+            }
+            if (insulationTextMeansEqualOne(text)) {
+                return INSULATION_CHOICE_EQ;
+            }
+            if (insulationTextMeansGreaterThanOne(text)) {
+                return INSULATION_CHOICE_GT;
+            }
+        }
+        // 用户已选中绝缘行时：口令只解析为三档单选，不因 IME 焦点仍停在端面粗糙度格而拒绝解析
+        if (isVoiceRoutingTargetInsulationRow()) {
+            if (insulationTextMeansLessThanOne(text)) {
+                return INSULATION_CHOICE_LT;
+            }
+            if (insulationTextMeansEqualOne(text)) {
+                return INSULATION_CHOICE_EQ;
+            }
+            if (insulationTextMeansGreaterThanOne(text)) {
+                return INSULATION_CHOICE_GT;
+            }
+            return null;
+        }
+        // 端面/断面粗糙度格录入数字时，勿误触发绝缘；但仅说「＞1/＝1/＜1」等三档简写时仍按绝缘解析（现场输入习惯）
         if (!containsInsulationPerformanceKeyword(text) && !isUnambiguousStandaloneInsulationUtterance(text)) {
             EditText f = getStrictlyFocusedMeasurementEditText();
-            if (f != null && ((li2 = editTextToLogicalIndex(f)) == 13 || li2 == 14)) {
-                return null;
-            }
-            if (this.cimoLastTouchedDataField != null) {
-                long age = System.currentTimeMillis() - this.cimoLastDataFieldTouchTimeMs;
-                if (age >= 0 && age < 800 && ((li = editTextToLogicalIndex(this.cimoLastTouchedDataField)) == 13 || li == 14)) {
+            if (f != null) {
+                int li = editTextToLogicalIndex(f);
+                if (li == 13 || li == 14) {
                     return null;
                 }
             }
+            if (BuildConfig.CIMO_DEVICE && cimoLastTouchedDataField != null) {
+                long age = System.currentTimeMillis() - cimoLastDataFieldTouchTimeMs;
+                if (age >= 0L && age < 800L) {
+                    int li = editTextToLogicalIndex(cimoLastTouchedDataField);
+                    if (li == 13 || li == 14) {
+                        return null;
+                    }
+                }
+            }
         }
-        if (!containsInsulationPerformanceKeyword(text) && this.currentInputIndex != 15 && !isInsulationInputFocusedOrSelected() && (containsConflictingMeasurementKeywordForInsulationVoice(text) || !isUnambiguousStandaloneInsulationUtterance(text))) {
-            return null;
+        if (!containsInsulationPerformanceKeyword(text) && currentInputIndex != 15
+                && !isInsulationInputFocusedOrSelected()) {
+            if (containsConflictingMeasurementKeywordForInsulationVoice(text)) {
+                return null;
+            }
+            if (!isUnambiguousStandaloneInsulationUtterance(text)) {
+                return null;
+            }
         }
         if (insulationTextMeansLessThanOne(text)) {
-            return 0;
+            return INSULATION_CHOICE_LT;
         }
         if (insulationTextMeansEqualOne(text)) {
-            return 1;
+            return INSULATION_CHOICE_EQ;
         }
-        if (!insulationTextMeansGreaterThanOne(text)) {
+        if (insulationTextMeansGreaterThanOne(text)) {
+            return INSULATION_CHOICE_GT;
+        }
+        return null;
+    }
+
+    /**
+     * ASR 常把「绝缘性能大于1 / ＞1」误识成「端面粗糙度大于1」「粗糙度大于1」等；若关键词后的尾部仅为绝缘三档比较用语
+     * （且未带 µm 单位），按绝缘档位解析，避免再走粗糙度数值提取写成 1。
+     */
+    private Integer parseInsulationPickFromRoughnessMisheardPhrase(String text) {
+        if (text == null || text.isEmpty()) {
             return null;
         }
-        return 2;
+        for (String kw : new String[]{"端面粗糙度", "断面粗糙度", "外圆粗糙度", "粗糙度"}) {
+            int idx = text.indexOf(kw);
+            if (idx < 0) {
+                continue;
+            }
+            String tail = text.substring(idx + kw.length()).trim();
+            if (tail.contains("微米") || tail.contains("μm")) {
+                continue;
+            }
+            if (tail.length() > 28) {
+                continue;
+            }
+            if (insulationTextMeansGreaterThanOne(tail)) {
+                return INSULATION_CHOICE_GT;
+            }
+            if (insulationTextMeansEqualOne(tail)) {
+                return INSULATION_CHOICE_EQ;
+            }
+            if (insulationTextMeansLessThanOne(tail)) {
+                return INSULATION_CHOICE_LT;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * ASR 常把绝缘比较里的「一」识成衣/医/依、把「大于」识成袋于/带于，拉齐后再走三档判定。
+     */
+    private static String normalizeInsulationCompareOneAsr(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        String s = text;
+        s = s.replace("袋于一", "大于一").replace("带于一", "大于一").replace("待于一", "大于一");
+        s = s.replace("打于一", "大于一").replace("代于一", "大于一");
+        s = Pattern.compile("大于([衣医依伊])").matcher(s).replaceAll("大于一");
+        s = Pattern.compile("高过([衣医依伊])").matcher(s).replaceAll("高过一");
+        s = Pattern.compile("好过([衣医依伊])").matcher(s).replaceAll("好过一");
+        s = Pattern.compile("超过([衣医依伊])").matcher(s).replaceAll("超过一");
+        s = Pattern.compile("高于([衣医依伊])").matcher(s).replaceAll("高于一");
+        s = Pattern.compile("等于([衣医依伊])").matcher(s).replaceAll("等于一");
+        s = Pattern.compile("等於([衣医依伊])").matcher(s).replaceAll("等於一");
+        s = s.replace("等同于一", "等于一").replace("等同于1", "等于1");
+        s = s.replace("等同一", "等于一").replace("等同1", "等于1");
+        return s;
     }
 
     private boolean insulationTextMeansLessThanOne(String text) {
-        if (text.contains("大于等于") || text.contains("大等于") || text.contains("不小于") || text.contains("不低于") || text.contains("等于")) {
+        if (text.contains("大于等于") || text.contains("大等于") || text.contains("不小于")
+                || text.contains("不低于") || text.contains("等于")) {
             return false;
         }
-        if (text.contains("＜1") || text.contains("<1") || text.contains("＜一") || text.contains("小于一") || text.contains("低于一") || text.contains("小于1") || text.contains("低于1") || text.contains("不到一") || text.contains("不到1")) {
+        if (text.contains("＜1") || text.contains("<1") || text.contains("＜一") || text.contains("小於一")
+                || text.contains("小於1")) {
+            return true;
+        }
+        if (text.contains("小于一") || text.contains("低于一") || text.contains("小于1") || text.contains("低于1")
+                || text.contains("不到一") || text.contains("不到1") || text.contains("低过一") || text.contains("低过1")) {
             return true;
         }
         boolean hasOne = text.contains("1") || text.contains("一") || text.contains("幺");
@@ -885,179 +1574,232 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean insulationTextMeansEqualOne(String text) {
-        if (text.contains("大于等于") || text.contains("大等于") || text.contains("不小于1") || text.contains("不低于1") || text.contains("不小于一") || text.contains("不低于一") || text.contains("≥1") || text.contains("≥一") || text.contains(">=1") || text.contains(">= 1")) {
+        if (text.contains("大于等于") || text.contains("大等于") || text.contains("不小于1") || text.contains("不低于1")
+                || text.contains("不小于一") || text.contains("不低于一")) {
             return true;
         }
-        return (text.contains(">=") && (text.contains("1") || text.contains("一"))) || text.contains("等于1") || text.contains("等于一") || text.contains("等于 1") || text.contains("=1") || text.contains("＝1") || text.contains("= 1") || text.contains("是一") || text.contains("为一") || text.contains("正好一") || text.contains("刚好一");
+        if (text.contains("≥1") || text.contains("≥一") || text.contains(">=1") || text.contains(">= 1")) {
+            return true;
+        }
+        if (text.contains(">=") && (text.contains("1") || text.contains("一"))) {
+            return true;
+        }
+        if (text.contains("等于1") || text.contains("等于一") || text.contains("等于 1") || text.contains("=1")
+                || text.contains("＝1") || text.contains("= 1") || text.contains("等於一") || text.contains("等於1")) {
+            return true;
+        }
+        if (text.contains("等于壹") || text.contains("等於壹") || text.contains("等于幺") || text.contains("等於幺")) {
+            return true;
+        }
+        if (text.contains("是一") || text.contains("为一") || text.contains("正好一") || text.contains("刚好一")) {
+            return true;
+        }
+        return false;
     }
 
     private boolean insulationTextMeansGreaterThanOne(String text) {
-        if (text.contains("大于等于") || text.contains("大等于") || text.contains("等于") || text.contains("小于") || text.contains("低于")) {
+        if (text.contains("大于等于") || text.contains("大等于") || text.contains("等于")
+                || text.contains("小于") || text.contains("低于")) {
             return false;
         }
-        if (text.contains("＞1") || text.contains(">1") || text.contains("＞ 1") || text.contains("> 1") || text.contains("大于一") || text.contains("大过1") || text.contains("大过一") || text.contains("高过1") || text.contains("高于1") || text.contains("高于一") || text.contains("超过一") || text.contains("超过1")) {
+        // 「大于一点五」等是 µm 读数，勿当成绝缘「大于一」；substring「大于一」会误命中「大于一点…」。
+        if (Pattern.compile("大于一[点儿.]").matcher(text).find()
+                || text.contains("大于壹点") || text.contains("大于一些")) {
+            return false;
+        }
+        if (text.contains("＞1") || text.contains(">1") || text.contains("＞ 1") || text.contains("> 1")
+                || text.contains("＞一") || text.contains(">一") || text.contains("大於1") || text.contains("大於一")) {
             return true;
         }
-        return text.contains("大于") && (text.contains("1") || text.contains("一") || text.contains("幺")) && !text.contains("等于");
+        if (text.contains("大于壹") || text.contains("大于幺") || text.contains("大於壹") || text.contains("高过壹")
+                || text.contains("好过幺")) {
+            return true;
+        }
+        if (text.contains("大于一") || text.contains("大过1") || text.contains("大过一") || text.contains("高过1")
+                || text.contains("高于1") || text.contains("高于一") || text.contains("超过一")
+                || text.contains("超过1") || text.contains("好过一") || text.contains("好过1")) {
+            return true;
+        }
+        if (text.contains("大于") && (text.contains("1") || text.contains("一") || text.contains("幺"))
+                && !text.contains("等于")) {
+            return true;
+        }
+        return false;
     }
 
+    /**
+     * 句子里若出现其它测量项目关键词，则不应把「大于一」等短语当成绝缘三选一（避免与椭圆度等描述冲突）。
+     */
     private static boolean containsConflictingMeasurementKeywordForInsulationVoice(String text) {
         if (text == null || text.isEmpty()) {
             return false;
         }
-        return text.contains("外径") || text.contains("椭圆度") || text.contains("椭圆") || text.contains("圆锥度") || text.contains("圆锥") || text.contains("高度") || text.contains("平行度") || text.contains("翘曲") || text.contains("垂直差") || text.contains("涂层") || text.contains("粗糙度") || text.contains("外圆") || text.contains("端面") || text.contains("断面") || text.contains("电容") || text.contains("外观");
+        return text.contains("外径") || text.contains("椭圆度") || text.contains("椭圆")
+                || text.contains("圆锥度") || text.contains("圆锥")
+                || text.contains("高度") || text.contains("平行度") || text.contains("翘曲")
+                || text.contains("垂直差") || text.contains("涂层")
+                || text.contains("外圆粗糙度") || text.contains("端面粗糙度") || text.contains("断面粗糙度")
+                || text.contains("外圆涂层") || text.contains("端面涂层")
+                || text.contains("外圆") || text.contains("端面") || text.contains("断面")
+                || text.contains("电容") || text.contains("外观");
     }
 
-    private boolean isUnambiguousStandaloneInsulationUtterance(String str) {
-        if (str == null) {
+    /**
+     * 短句且仅表达绝缘三档之一（无其它项目词），允许不说「绝缘」也能收录。
+     */
+    private boolean isUnambiguousStandaloneInsulationUtterance(String text) {
+        if (text == null) {
             return false;
         }
-        String strTrim = str.trim();
-        if (strTrim.length() > 24) {
+        String t = normalizeInsulationCompareOneAsr(text.trim());
+        int maxLen = BuildConfig.CIMO_DEVICE ? 40 : 32;
+        if (t.length() > maxLen) {
             return false;
         }
-        if ((insulationTextMeansLessThanOne(strTrim) ? 1 : 0) + (insulationTextMeansEqualOne(strTrim) ? 1 : 0) + (insulationTextMeansGreaterThanOne(strTrim) ? 1 : 0) != 1) {
-            return false;
-        }
-        return true;
+        boolean lt = insulationTextMeansLessThanOne(t);
+        boolean eq = insulationTextMeansEqualOne(t);
+        boolean gt = insulationTextMeansGreaterThanOne(t);
+        int n = (lt ? 1 : 0) + (eq ? 1 : 0) + (gt ? 1 : 0);
+        return n == 1;
     }
 
-    private String cutByNextMeasurementKeyword(String text) {
-        String[] keywords = {"椭圆度", "圆锥度", "高度", "平行度", "翘曲", "垂直差", "外圆涂层厚度", "外圆涂厚度", "端面涂层厚度", "端面涂厚度", "外圆粗糙度", "端面粗糙度", "断面粗糙度", "绝缘性能", "电容", "外观"};
-        int end = text.length();
-        for (String keyword : keywords) {
-            int i = text.indexOf(keyword);
-            if (i >= 0 && i < end) {
-                end = i;
-            }
-        }
-        return text.substring(0, end);
-    }
-
+    // 判断合格性
     private void judgeQuality() {
-        if (!this.measurementData.isComplete()) {
-            Toast.makeText(this, "数据不完整，无法判断", 0).show();
+        if (!measurementData.isComplete()) {
+            Toast.makeText(this, "数据不完整，无法判断", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        boolean allQualified = true;
         StringBuilder result = new StringBuilder();
+
         result.append("终检检验结果\n");
         result.append("日期: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date())).append("\n");
         result.append("----------------------------------------\n");
-        boolean outerDiameterQualified = this.measurementData.isOuterDeviationsQualified();
-        appendInspectionLine(result, "外径偏差/µm（四格）", formatOuterDeviationsList(this.measurementData.getOuterDeviations()), "各格 -10 ~ 0", outerDiameterQualified);
-        boolean allQualified = outerDiameterQualified;
-        boolean ellipticityQualified = this.measurementData.getEllipticity().doubleValue() <= 3.0d;
-        appendInspectionLine(result, "椭圆度/μm", formatInteger(this.measurementData.getEllipticity()), "≤ 3.0", ellipticityQualified);
-        if (!ellipticityQualified) {
-            allQualified = false;
-        }
-        boolean conicityQualified = this.measurementData.getConicity().doubleValue() <= 3.0d;
-        appendInspectionLine(result, "圆锥度/μm", formatInteger(this.measurementData.getConicity()), "≤ 3.0", conicityQualified);
-        if (!conicityQualified) {
-            allQualified = false;
-        }
-        boolean heightQualified = this.measurementData.isHeightDeviationsQualified();
-        appendInspectionLine(result, "高度偏差/µm（两格）", formatHeightDeviationsList(this.measurementData.getHeightDeviations()), "各格 -50 ~ -10", heightQualified);
-        if (!heightQualified) {
-            allQualified = false;
-        }
-        boolean parallelismQualified = this.measurementData.getParallelism().doubleValue() <= PARALLELISM_MAX;
-        appendInspectionLine(result, "平行度/μm", formatInteger(this.measurementData.getParallelism()), "≤ 5.0", parallelismQualified);
-        if (!parallelismQualified) {
-            allQualified = false;
-        }
-        boolean outerCoatingQualified = this.measurementData.getOuterCoatingThickness().doubleValue() >= OUTER_COATING_MIN && this.measurementData.getOuterCoatingThickness().doubleValue() <= OUTER_COATING_MAX;
-        appendInspectionLine(result, "外圆涂层厚度/mm", formatTwoDecimals(this.measurementData.getOuterCoatingThickness()), "0.32 ~ 0.35", outerCoatingQualified);
-        if (!outerCoatingQualified) {
-            allQualified = false;
-        }
-        boolean endCoatingQualified = this.measurementData.getEndCoatingThickness().doubleValue() >= END_COATING_MIN && this.measurementData.getEndCoatingThickness().doubleValue() <= END_COATING_MAX;
-        appendInspectionLine(result, "端面涂层厚度/mm", formatDouble(this.measurementData.getEndCoatingThickness()), "0.328 ~ 0.345", endCoatingQualified);
-        if (!endCoatingQualified) {
-            allQualified = false;
-        }
-        boolean outerRoughnessQualified = this.measurementData.getOuterRoughness().doubleValue() <= 1.0d;
-        appendInspectionLine(result, "外圆粗糙度/μm", formatThreeDecimals(this.measurementData.getOuterRoughness()), "≤ 1.0", outerRoughnessQualified);
-        if (!outerRoughnessQualified) {
-            allQualified = false;
-        }
-        boolean endRoughnessQualified = this.measurementData.getEndRoughness().doubleValue() <= 1.0d;
-        appendInspectionLine(result, "端面粗糙度/μm", formatThreeDecimals(this.measurementData.getEndRoughness()), "≤ 1.0", endRoughnessQualified);
-        if (!endRoughnessQualified) {
-            allQualified = false;
-        }
-        boolean insulationQualified = this.measurementData.isInsulationChoicePassing();
-        String insulationDisp = formatInsulationConclusionValue(this.measurementData.getInsulationChoice());
+
+        // 外径：四格偏差(µm)，各格 -10~0 为合格，不取平均
+        boolean outerDiameterQualified = measurementData.isOuterDeviationsQualified();
+        appendInspectionLine(result, "外径偏差/µm（四格）", formatOuterDeviationsList(measurementData.getOuterDeviations()), "各格 -10 ~ 0", outerDiameterQualified);
+        if (!outerDiameterQualified) allQualified = false;
+
+        // 椭圆度判断
+        boolean ellipticityQualified = measurementData.getEllipticity() <= ELLIPTICITY_MAX;
+        appendInspectionLine(result, "椭圆度/μm", formatInteger(measurementData.getEllipticity()), "≤ 3.0", ellipticityQualified);
+        if (!ellipticityQualified) allQualified = false;
+
+        // 圆锥度判断
+        boolean conicityQualified = measurementData.getConicity() <= CONICITY_MAX;
+        appendInspectionLine(result, "圆锥度/μm", formatInteger(measurementData.getConicity()), "≤ 3.0", conicityQualified);
+        if (!conicityQualified) allQualified = false;
+
+        // 高度：两格偏差(µm)，各格 -50 ~ -10 为合格，不取平均
+        boolean heightQualified = measurementData.isHeightDeviationsQualified();
+        appendInspectionLine(result, "高度偏差/µm（两格）", formatHeightDeviationsList(measurementData.getHeightDeviations()), "各格 -50 ~ -10", heightQualified);
+        if (!heightQualified) allQualified = false;
+
+        // 平行度判断
+        boolean parallelismQualified = measurementData.getParallelism() <= PARALLELISM_MAX;
+        appendInspectionLine(result, "平行度/μm", formatInteger(measurementData.getParallelism()), "≤ 5.0", parallelismQualified);
+        if (!parallelismQualified) allQualified = false;
+
+        // 外圆涂层厚度判断
+        boolean outerCoatingQualified = measurementData.getOuterCoatingThickness() >= OUTER_COATING_MIN
+                && measurementData.getOuterCoatingThickness() <= OUTER_COATING_MAX;
+        appendInspectionLine(result, "外圆涂层厚度/mm", formatTwoDecimals(measurementData.getOuterCoatingThickness()), "0.32 ~ 0.35", outerCoatingQualified);
+        if (!outerCoatingQualified) allQualified = false;
+
+        // 端面涂层厚度判断
+        boolean endCoatingQualified = measurementData.getEndCoatingThickness() >= END_COATING_MIN
+                && measurementData.getEndCoatingThickness() <= END_COATING_MAX;
+        appendInspectionLine(result, "端面涂层厚度/mm", formatDouble(measurementData.getEndCoatingThickness()), "0.328 ~ 0.345", endCoatingQualified);
+        if (!endCoatingQualified) allQualified = false;
+
+        // 外圆粗糙度判断
+        boolean outerRoughnessQualified = measurementData.getOuterRoughness() <= ROUGHNESS_OUTER_MAX;
+        appendInspectionLine(result, "外圆粗糙度/μm", formatThreeDecimals(measurementData.getOuterRoughness()), "≤ 1.0", outerRoughnessQualified);
+        if (!outerRoughnessQualified) allQualified = false;
+
+        // 断面粗糙度判断
+        boolean endRoughnessQualified = measurementData.getEndRoughness() <= ROUGHNESS_END_MAX;
+        appendInspectionLine(result, "端面粗糙度/μm", formatThreeDecimals(measurementData.getEndRoughness()), "≤ 1.0", endRoughnessQualified);
+        if (!endRoughnessQualified) allQualified = false;
+
+        // 绝缘性能：仅 ＞1 合格；＝1、＜1 不合格（三选一）
+        boolean insulationQualified = measurementData.isInsulationChoicePassing();
+        String insulationDisp = formatInsulationConclusionValue(measurementData.getInsulationChoice());
         appendInspectionLine(result, "绝缘性能/GΩ", insulationDisp, "＞1", insulationQualified);
-        if (!insulationQualified) {
-            allQualified = false;
-        }
-        boolean capacitanceQualified = this.measurementData.getCapacitance().doubleValue() < CAPACITANCE_MAX;
-        appendInspectionLine(result, "电容/nF", formatTwoDecimals(this.measurementData.getCapacitance()), "< 4", capacitanceQualified);
-        if (!capacitanceQualified) {
-            allQualified = false;
-        }
-        boolean appearanceOk = Boolean.TRUE.equals(this.measurementData.isAppearance());
+        if (!insulationQualified) allQualified = false;
+
+        // 电容判断
+        boolean capacitanceQualified = measurementData.getCapacitance() < CAPACITANCE_MAX;
+        appendInspectionLine(result, "电容/nF", formatTwoDecimals(measurementData.getCapacitance()), "< 4", capacitanceQualified);
+        if (!capacitanceQualified) allQualified = false;
+
+        // 外观判断（单列结论，避免「合格|要求合格|判定合格」重复）
+        boolean appearanceOk = Boolean.TRUE.equals(measurementData.isAppearance());
         result.append("外观: ").append(appearanceOk ? "合格" : "不合格").append("\n");
         if (!appearanceOk) {
             allQualified = false;
         }
+
         result.append("----------------------------------------\n");
         result.append("总体结论: ").append(allQualified ? "合格" : "不合格").append("\n");
         refreshTableResultViews();
         showInspectionReportDialog(result.toString());
     }
 
-    private void showInspectionReportDialog(final String reportText) {
-        int pad = (int) ((getResources().getDisplayMetrics().density * 16.0f) + 0.5f);
+    /** 语音/菜单「判定」生成的明细与界面结论一致，并可供复制留痕（回应质检审计）。 */
+    private void showInspectionReportDialog(String reportText) {
+        int pad = (int) (16 * getResources().getDisplayMetrics().density + 0.5f);
         ScrollView scrollView = new ScrollView(this);
         TextView body = new TextView(this);
         body.setText(reportText);
         body.setTextIsSelectable(true);
         body.setPadding(pad, pad, pad, pad);
-        body.setTextSize(2, 15.0f);
+        body.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f);
         scrollView.addView(body);
-        new AlertDialog.Builder(this).setTitle(R.string.inspection_report_dialog_title).setView(scrollView).setPositiveButton(android.R.string.ok, (DialogInterface.OnClickListener) null).setNeutralButton(R.string.copy_report, new DialogInterface.OnClickListener() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda2
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.lambda$showInspectionReportDialog$2(reportText, dialogInterface, i);
-            }
-        }).show();
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.inspection_report_dialog_title)
+                .setView(scrollView)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.copy_report, (d, which) -> {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("inspection", reportText));
+                        Toast.makeText(this, R.string.report_copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showInspectionReportDialog$2(String reportText, DialogInterface d, int which) {
-        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("inspection", reportText));
-            Toast.makeText(this, R.string.report_copied, 0).show();
-        }
-    }
-
+    // 清空数据
     private void clearData() {
+        for (EditText editText : getAllInputFields()) {
+            editText.setText("");
+        }
         clearInsulationUiSelection();
         clearAppearanceUiSelection();
-        this.measurementData = new MeasurementData();
-        this.currentInputIndex = 0;
-        this.cimoFormPageIndex = 0;
+        measurementData = new MeasurementData();
+        currentInputIndex = 0;
         clearDraftInputs();
-        rebuildCimoFormPagedSurface();
-        applyCimoFormPagingChrome();
         refreshTableResultViews();
         scrollMainFormToTop();
         focusInputByIndex(0);
-        Toast.makeText(this, "数据已清空", 0).show();
+        Toast.makeText(this, "数据已清空", Toast.LENGTH_SHORT).show();
     }
 
+    /**
+     * 导出成功后开启新一轮录入，不影响导出计数状态。
+     */
     private void startNewInputRoundAfterExport() {
+        for (EditText editText : getAllInputFields()) {
+            editText.setText("");
+        }
         clearInsulationUiSelection();
         clearAppearanceUiSelection();
-        this.measurementData = new MeasurementData();
-        this.currentInputIndex = 0;
-        this.cimoFormPageIndex = 0;
+        measurementData = new MeasurementData();
+        currentInputIndex = 0;
         clearDraftInputs();
-        rebuildCimoFormPagedSurface();
-        applyCimoFormPagingChrome();
         refreshTableResultViews();
         scrollMainFormToTop();
         focusInputByIndex(0);
@@ -1067,377 +1809,172 @@ public class MainActivity extends AppCompatActivity {
         if (isInsulationInputFocusedOrSelected()) {
             clearInsulationUiSelection();
             refreshFromInputsAndJudge();
-            Toast.makeText(this, "已清空当前项", 0).show();
-        } else if (isAppearanceInputFocusedOrSelected()) {
+            Toast.makeText(this, "已清空当前项", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (isAppearanceInputFocusedOrSelected()) {
             clearAppearanceUiSelection();
             refreshFromInputsAndJudge();
-            Toast.makeText(this, "已清空当前项", 0).show();
-        } else {
-            EditText focused = getFocusedDataInput();
-            if (focused == null) {
-                return;
-            }
-            focused.setText("");
-            focused.requestFocus();
-            Toast.makeText(this, "已清空当前项", 0).show();
+            Toast.makeText(this, "已清空当前项", Toast.LENGTH_SHORT).show();
+            return;
         }
+        EditText focused = getFocusedDataInput();
+        if (focused == null) {
+            return;
+        }
+        focused.setText("");
+        focused.requestFocus();
+        Toast.makeText(this, "已清空当前项", Toast.LENGTH_SHORT).show();
     }
 
     private void restoreDraftInputsIfAny() {
-        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, 0);
-        Map<String, ?> all = prefs.getAll();
-        if (all == null || all.isEmpty()) {
+        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, MODE_PRIVATE);
+        boolean hasAnyDraft = prefs.contains(KEY_DRAFT_OUTER_1)
+                || prefs.contains(KEY_DRAFT_OUTER_2)
+                || prefs.contains(KEY_DRAFT_OUTER_3)
+                || prefs.contains(KEY_DRAFT_OUTER_4)
+                || prefs.contains(KEY_DRAFT_ELLIPTICITY)
+                || prefs.contains(KEY_DRAFT_CONICITY)
+                || prefs.contains(KEY_DRAFT_HEIGHT_1)
+                || prefs.contains(KEY_DRAFT_HEIGHT_2)
+                || prefs.contains(KEY_DRAFT_PARALLELISM)
+                || prefs.contains(KEY_DRAFT_WARPAGE)
+                || prefs.contains(KEY_DRAFT_VERTICAL_DIFF)
+                || prefs.contains(KEY_DRAFT_OUTER_COATING)
+                || prefs.contains(KEY_DRAFT_END_COATING)
+                || prefs.contains(KEY_DRAFT_OUTER_ROUGHNESS)
+                || prefs.contains(KEY_DRAFT_END_ROUGHNESS)
+                || prefs.contains(KEY_DRAFT_INSULATION)
+                || prefs.contains(KEY_DRAFT_CAPACITANCE)
+                || prefs.contains(KEY_DRAFT_APPEARANCE);
+        if (!hasAnyDraft) {
+            currentInputIndex = 0;
             return;
         }
-        this.suppressWatcherCallback = true;
-        try {
-            if (this.inputOuterDiameter1 != null) {
-                this.inputOuterDiameter1.setText(prefs.getString(KEY_DRAFT_OUTER_1, ""));
-            }
-            if (this.inputOuterDiameter2 != null) {
-                this.inputOuterDiameter2.setText(prefs.getString(KEY_DRAFT_OUTER_2, ""));
-            }
-            if (this.inputOuterDiameter3 != null) {
-                this.inputOuterDiameter3.setText(prefs.getString(KEY_DRAFT_OUTER_3, ""));
-            }
-            if (this.inputOuterDiameter4 != null) {
-                this.inputOuterDiameter4.setText(prefs.getString(KEY_DRAFT_OUTER_4, ""));
-            }
-            if (this.inputEllipticity != null) {
-                this.inputEllipticity.setText(prefs.getString(KEY_DRAFT_ELLIPTICITY, ""));
-            }
-            if (this.inputConicity != null) {
-                this.inputConicity.setText(prefs.getString(KEY_DRAFT_CONICITY, ""));
-            }
-            if (this.inputHeight1 != null) {
-                this.inputHeight1.setText(prefs.getString(KEY_DRAFT_HEIGHT_1, ""));
-            }
-            if (this.inputHeight2 != null) {
-                this.inputHeight2.setText(prefs.getString(KEY_DRAFT_HEIGHT_2, ""));
-            }
-            if (this.inputParallelism != null) {
-                this.inputParallelism.setText(prefs.getString(KEY_DRAFT_PARALLELISM, ""));
-            }
-            if (this.inputWarpage != null) {
-                this.inputWarpage.setText(prefs.getString(KEY_DRAFT_WARPAGE, ""));
-            }
-            if (this.inputVerticalDifference != null) {
-                this.inputVerticalDifference.setText(prefs.getString(KEY_DRAFT_VERTICAL_DIFF, ""));
-            }
-            if (this.inputOuterCoating != null) {
-                this.inputOuterCoating.setText(prefs.getString(KEY_DRAFT_OUTER_COATING, ""));
-            }
-            if (this.inputEndCoating != null) {
-                this.inputEndCoating.setText(prefs.getString(KEY_DRAFT_END_COATING, ""));
-            }
-            if (this.inputOuterRoughness != null) {
-                this.inputOuterRoughness.setText(prefs.getString(KEY_DRAFT_OUTER_ROUGHNESS, ""));
-            }
-            if (this.inputEndRoughness != null) {
-                this.inputEndRoughness.setText(prefs.getString(KEY_DRAFT_END_ROUGHNESS, ""));
-            }
-            if (this.inputCapacitance != null) {
-                this.inputCapacitance.setText(prefs.getString(KEY_DRAFT_CAPACITANCE, ""));
-            }
-            String insPick = prefs.getString(KEY_DRAFT_INSULATION, "");
-            if ("gt".equals(insPick)) {
-                setInsulationUiSelection(2);
-            } else if ("eq".equals(insPick)) {
-                setInsulationUiSelection(1);
-            } else if ("lt".equals(insPick)) {
-                setInsulationUiSelection(0);
+
+        suppressWatcherCallback = true;
+        inputOuterDiameter1.setText(prefs.getString(KEY_DRAFT_OUTER_1, ""));
+        inputOuterDiameter2.setText(prefs.getString(KEY_DRAFT_OUTER_2, ""));
+        inputOuterDiameter3.setText(prefs.getString(KEY_DRAFT_OUTER_3, ""));
+        inputOuterDiameter4.setText(prefs.getString(KEY_DRAFT_OUTER_4, ""));
+        inputEllipticity.setText(prefs.getString(KEY_DRAFT_ELLIPTICITY, ""));
+        inputConicity.setText(prefs.getString(KEY_DRAFT_CONICITY, ""));
+        inputHeight1.setText(prefs.getString(KEY_DRAFT_HEIGHT_1, ""));
+        inputHeight2.setText(prefs.getString(KEY_DRAFT_HEIGHT_2, ""));
+        inputParallelism.setText(prefs.getString(KEY_DRAFT_PARALLELISM, ""));
+        inputWarpage.setText(prefs.getString(KEY_DRAFT_WARPAGE, ""));
+        inputVerticalDifference.setText(prefs.getString(KEY_DRAFT_VERTICAL_DIFF, ""));
+        inputOuterCoating.setText(prefs.getString(KEY_DRAFT_OUTER_COATING, ""));
+        inputEndCoating.setText(prefs.getString(KEY_DRAFT_END_COATING, ""));
+        inputOuterRoughness.setText(prefs.getString(KEY_DRAFT_OUTER_ROUGHNESS, ""));
+        inputEndRoughness.setText(prefs.getString(KEY_DRAFT_END_ROUGHNESS, ""));
+        inputCapacitance.setText(prefs.getString(KEY_DRAFT_CAPACITANCE, ""));
+        String apDraft = prefs.getString(KEY_DRAFT_APPEARANCE, "");
+        if ("ok".equals(apDraft)) {
+            radioAppearancePass.setChecked(true);
+        } else if ("not".equals(apDraft)) {
+            radioAppearanceFail.setChecked(true);
+        } else if (!apDraft.isEmpty()) {
+            Boolean legacy = parseAppearance(apDraft);
+            if (legacy == null) {
+                appearanceRadioGroup.clearCheck();
+            } else if (legacy) {
+                radioAppearancePass.setChecked(true);
             } else {
-                clearInsulationUiSelection();
+                radioAppearanceFail.setChecked(true);
             }
-            String app = prefs.getString(KEY_DRAFT_APPEARANCE, "");
-            if ("ok".equals(app)) {
-                setAppearanceUiSelection(Boolean.TRUE);
-            } else if ("not".equals(app)) {
-                setAppearanceUiSelection(Boolean.FALSE);
-            } else {
-                clearAppearanceUiSelection();
-            }
-            if (prefs.contains(KEY_DRAFT_CURRENT_INDEX)) {
-                this.currentInputIndex = prefs.getInt(KEY_DRAFT_CURRENT_INDEX, 0);
-            }
-        } finally {
-            this.suppressWatcherCallback = false;
+        } else {
+            appearanceRadioGroup.clearCheck();
         }
+        String insulation = prefs.getString(KEY_DRAFT_INSULATION, "");
+        if ("gt".equals(insulation) || "geq".equals(insulation)) {
+            radioInsulationGt.setChecked(true);
+        } else if ("eq".equals(insulation)) {
+            radioInsulationEq.setChecked(true);
+        } else if ("lt".equals(insulation)) {
+            radioInsulationLt.setChecked(true);
+        } else {
+            clearInsulationUiSelection();
+        }
+        suppressWatcherCallback = false;
+
+        refreshFromInputsAndJudge();
+        currentInputIndex = Math.max(0, Math.min(
+                prefs.getInt(KEY_DRAFT_CURRENT_INDEX, 0),
+                LOGICAL_FIELD_COUNT - 1
+        ));
     }
 
     private void saveDraftInputs() {
-        mergeMeasurementDataFromCurrentViews();
-        MeasurementData md = this.measurementData;
-        if (md == null) {
-            md = new MeasurementData();
-        }
-        SharedPreferences.Editor editor = getSharedPreferences(DRAFT_PREFS_NAME, 0).edit();
-        double[] od = md.getOuterDeviations();
-        editor.putString(KEY_DRAFT_OUTER_1, od != null && od.length > 0 ? formatSignedDeviationSlotForUi(od[0]) : "");
-        editor.putString(KEY_DRAFT_OUTER_2, od != null && od.length > 1 ? formatSignedDeviationSlotForUi(od[1]) : "");
-        editor.putString(KEY_DRAFT_OUTER_3, od != null && od.length > 2 ? formatSignedDeviationSlotForUi(od[2]) : "");
-        editor.putString(KEY_DRAFT_OUTER_4, od != null && od.length > 3 ? formatSignedDeviationSlotForUi(od[3]) : "");
-        editor.putString(KEY_DRAFT_ELLIPTICITY, md.getEllipticity() == null ? "" : formatInteger(md.getEllipticity()));
-        editor.putString(KEY_DRAFT_CONICITY, md.getConicity() == null ? "" : formatInteger(md.getConicity()));
-        double[] hd = md.getHeightDeviations();
-        editor.putString(KEY_DRAFT_HEIGHT_1, hd != null && hd.length > 0 ? formatSignedDeviationSlotForUi(hd[0]) : "");
-        editor.putString(KEY_DRAFT_HEIGHT_2, hd != null && hd.length > 1 ? formatSignedDeviationSlotForUi(hd[1]) : "");
-        editor.putString(KEY_DRAFT_PARALLELISM, md.getParallelism() == null ? "" : formatInteger(md.getParallelism()));
-        editor.putString(KEY_DRAFT_WARPAGE, md.getWarpage() == null ? "" : formatInteger(md.getWarpage()));
-        editor.putString(KEY_DRAFT_VERTICAL_DIFF, md.getVerticalDifference() == null ? "" : formatInteger(md.getVerticalDifference()));
-        editor.putString(KEY_DRAFT_OUTER_COATING, md.getOuterCoatingThickness() == null ? "" : formatTwoDecimals(md.getOuterCoatingThickness()));
-        editor.putString(KEY_DRAFT_END_COATING, md.getEndCoatingThickness() == null ? "" : formatDouble(md.getEndCoatingThickness()));
-        editor.putString(KEY_DRAFT_OUTER_ROUGHNESS, md.getOuterRoughness() == null ? "" : formatThreeDecimals(md.getOuterRoughness()));
-        editor.putString(KEY_DRAFT_END_ROUGHNESS, md.getEndRoughness() == null ? "" : formatThreeDecimals(md.getEndRoughness()));
-        editor.putString(KEY_DRAFT_CAPACITANCE, md.getCapacitance() == null ? "" : formatTwoDecimals(md.getCapacitance()));
+        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(KEY_DRAFT_OUTER_1, inputOuterDiameter1.getText().toString());
+        editor.putString(KEY_DRAFT_OUTER_2, inputOuterDiameter2.getText().toString());
+        editor.putString(KEY_DRAFT_OUTER_3, inputOuterDiameter3.getText().toString());
+        editor.putString(KEY_DRAFT_OUTER_4, inputOuterDiameter4.getText().toString());
+        editor.putString(KEY_DRAFT_ELLIPTICITY, inputEllipticity.getText().toString());
+        editor.putString(KEY_DRAFT_CONICITY, inputConicity.getText().toString());
+        editor.putString(KEY_DRAFT_HEIGHT_1, inputHeight1.getText().toString());
+        editor.putString(KEY_DRAFT_HEIGHT_2, inputHeight2.getText().toString());
+        editor.putString(KEY_DRAFT_PARALLELISM, inputParallelism.getText().toString());
+        editor.putString(KEY_DRAFT_WARPAGE, inputWarpage.getText().toString());
+        editor.putString(KEY_DRAFT_VERTICAL_DIFF, inputVerticalDifference.getText().toString());
+        editor.putString(KEY_DRAFT_OUTER_COATING, inputOuterCoating.getText().toString());
+        editor.putString(KEY_DRAFT_END_COATING, inputEndCoating.getText().toString());
+        editor.putString(KEY_DRAFT_OUTER_ROUGHNESS, inputOuterRoughness.getText().toString());
+        editor.putString(KEY_DRAFT_END_ROUGHNESS, inputEndRoughness.getText().toString());
+        editor.putString(KEY_DRAFT_CAPACITANCE, inputCapacitance.getText().toString());
         Boolean ap = readAppearanceFromUi();
-        editor.putString(KEY_DRAFT_APPEARANCE, ap == null ? "" : ap.booleanValue() ? "ok" : "not");
+        editor.putString(KEY_DRAFT_APPEARANCE, ap == null ? "" : (ap ? "ok" : "not"));
         Integer ins = readInsulationFromUi();
         if (ins == null) {
             editor.putString(KEY_DRAFT_INSULATION, "");
-        } else if (ins.intValue() == 2) {
+        } else if (ins == INSULATION_CHOICE_GT) {
             editor.putString(KEY_DRAFT_INSULATION, "gt");
-        } else if (ins.intValue() == 1) {
+        } else if (ins == INSULATION_CHOICE_EQ) {
             editor.putString(KEY_DRAFT_INSULATION, "eq");
         } else {
             editor.putString(KEY_DRAFT_INSULATION, "lt");
         }
-        editor.putInt(KEY_DRAFT_CURRENT_INDEX, this.currentInputIndex);
+        editor.putInt(KEY_DRAFT_CURRENT_INDEX, currentInputIndex);
         editor.apply();
     }
 
     private void clearDraftInputs() {
-        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, 0);
+        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, MODE_PRIVATE);
         prefs.edit().clear().apply();
     }
 
+    /**
+     * 外径/高度偏差格：有符号整数；{@link DigitsKeyListener} 保证可录 -10、-50 等多位负整数。
+     */
+    @SuppressWarnings("deprecation")
     private void applySignedIntegerDeviationKeyboard(EditText[] fields) {
         if (fields == null) {
             return;
         }
-        /* getInstance(locale, decimal, signed)：原先 signed=false 会禁止「-」，外径/高度偏差无法键入 -10；整数偏差不需小数点 */
-        DigitsKeyListener listener = DigitsKeyListener.getInstance(Locale.getDefault(), false, true);
+        final DigitsKeyListener listener = DigitsKeyListener.getInstance(Locale.getDefault(), true, false);
+        int raw = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED;
         for (EditText et : fields) {
-            if (et != null) {
-                et.setKeyListener(listener);
-                et.setRawInputType(InputDeviceCompat.SOURCE_TOUCHSCREEN);
+            if (et == null) {
+                continue;
             }
+            et.setKeyListener(listener);
+            et.setRawInputType(raw);
         }
     }
 
     private void applyOuterDiameterInputConstraints() {
-        applySignedIntegerDeviationKeyboard(new EditText[]{this.inputOuterDiameter1, this.inputOuterDiameter2, this.inputOuterDiameter3, this.inputOuterDiameter4});
+        applySignedIntegerDeviationKeyboard(new EditText[]{
+                inputOuterDiameter1, inputOuterDiameter2, inputOuterDiameter3, inputOuterDiameter4
+        });
     }
 
     private void applyHeightDeviationInputConstraints() {
-        applySignedIntegerDeviationKeyboard(new EditText[]{this.inputHeight1, this.inputHeight2});
+        applySignedIntegerDeviationKeyboard(new EditText[]{inputHeight1, inputHeight2});
     }
 
-    private static String editTextString(EditText et) {
-        return et == null || et.getText() == null ? "" : et.getText().toString();
-    }
-
-    private void clearTableMeasurementViewRefs() {
-        this.inputOuterDiameter1 = null;
-        this.inputOuterDiameter2 = null;
-        this.inputOuterDiameter3 = null;
-        this.inputOuterDiameter4 = null;
-        this.inputEllipticity = null;
-        this.inputConicity = null;
-        this.inputHeight1 = null;
-        this.inputHeight2 = null;
-        this.inputParallelism = null;
-        this.inputWarpage = null;
-        this.inputVerticalDifference = null;
-        this.inputOuterCoating = null;
-        this.inputEndCoating = null;
-        this.inputOuterRoughness = null;
-        this.inputEndRoughness = null;
-        this.insulationRadioGroup = null;
-        this.radioInsulationGt = null;
-        this.radioInsulationEq = null;
-        this.radioInsulationLt = null;
-        this.inputCapacitance = null;
-        this.resultOuterDiameter = null;
-        this.resultEllipticity = null;
-        this.resultConicity = null;
-        this.resultHeight = null;
-        this.resultParallelism = null;
-        this.resultWarpage = null;
-        this.resultVerticalDifference = null;
-        this.resultOuterCoating = null;
-        this.resultEndCoating = null;
-        this.resultOuterRoughness = null;
-        this.resultEndRoughness = null;
-        this.resultInsulation = null;
-        this.resultCapacitance = null;
-    }
-
-    private void wireMeasurementRefsForDataRow(int dataRowIndex, View rowRoot) {
-        switch (dataRowIndex) {
-            case 0:
-                this.inputOuterDiameter1 = (EditText) rowRoot.findViewById(R.id.inputOuterDiameter1);
-                this.inputOuterDiameter2 = (EditText) rowRoot.findViewById(R.id.inputOuterDiameter2);
-                this.inputOuterDiameter3 = (EditText) rowRoot.findViewById(R.id.inputOuterDiameter3);
-                this.inputOuterDiameter4 = (EditText) rowRoot.findViewById(R.id.inputOuterDiameter4);
-                this.resultOuterDiameter = (TextView) rowRoot.findViewById(R.id.resultOuterDiameter);
-                return;
-            case 1:
-                this.inputEllipticity = (EditText) rowRoot.findViewById(R.id.inputEllipticity);
-                this.resultEllipticity = (TextView) rowRoot.findViewById(R.id.resultEllipticity);
-                return;
-            case 2:
-                this.inputConicity = (EditText) rowRoot.findViewById(R.id.inputConicity);
-                this.resultConicity = (TextView) rowRoot.findViewById(R.id.resultConicity);
-                return;
-            case 3:
-                this.inputHeight1 = (EditText) rowRoot.findViewById(R.id.inputHeight1);
-                this.inputHeight2 = (EditText) rowRoot.findViewById(R.id.inputHeight2);
-                this.resultHeight = (TextView) rowRoot.findViewById(R.id.resultHeight);
-                return;
-            case 4:
-                this.inputParallelism = (EditText) rowRoot.findViewById(R.id.inputParallelism);
-                this.resultParallelism = (TextView) rowRoot.findViewById(R.id.resultParallelism);
-                return;
-            case 5:
-                this.inputWarpage = (EditText) rowRoot.findViewById(R.id.inputWarpage);
-                this.resultWarpage = (TextView) rowRoot.findViewById(R.id.resultWarpage);
-                return;
-            case 6:
-                this.inputVerticalDifference = (EditText) rowRoot.findViewById(R.id.inputVerticalDifference);
-                this.resultVerticalDifference = (TextView) rowRoot.findViewById(R.id.resultVerticalDifference);
-                return;
-            case 7:
-                this.inputOuterCoating = (EditText) rowRoot.findViewById(R.id.inputOuterCoating);
-                this.resultOuterCoating = (TextView) rowRoot.findViewById(R.id.resultOuterCoating);
-                return;
-            case 8:
-                this.inputEndCoating = (EditText) rowRoot.findViewById(R.id.inputEndCoating);
-                this.resultEndCoating = (TextView) rowRoot.findViewById(R.id.resultEndCoating);
-                return;
-            case 9:
-                this.inputOuterRoughness = (EditText) rowRoot.findViewById(R.id.inputOuterRoughness);
-                this.resultOuterRoughness = (TextView) rowRoot.findViewById(R.id.resultOuterRoughness);
-                return;
-            case 10:
-                this.inputEndRoughness = (EditText) rowRoot.findViewById(R.id.inputEndRoughness);
-                this.resultEndRoughness = (TextView) rowRoot.findViewById(R.id.resultEndRoughness);
-                return;
-            case 11:
-                this.insulationRadioGroup = (RadioGroup) rowRoot.findViewById(R.id.insulationRadioGroup);
-                this.radioInsulationGt = (RadioButton) rowRoot.findViewById(R.id.radioInsulationGt);
-                this.radioInsulationEq = (RadioButton) rowRoot.findViewById(R.id.radioInsulationEq);
-                this.radioInsulationLt = (RadioButton) rowRoot.findViewById(R.id.radioInsulationLt);
-                this.resultInsulation = (TextView) rowRoot.findViewById(R.id.resultInsulation);
-                return;
-            case 12:
-                this.inputCapacitance = (EditText) rowRoot.findViewById(R.id.inputCapacitance);
-                this.resultCapacitance = (TextView) rowRoot.findViewById(R.id.resultCapacitance);
-                return;
-            default:
-        }
-    }
-
-    private void populateVisibleFieldsFromMeasurementModel() {
-        MeasurementData md = this.measurementData;
-        if (md == null) {
-            return;
-        }
-        this.suppressWatcherCallback = true;
-        try {
-            double[] od = md.getOuterDeviations();
-            if (this.inputOuterDiameter1 != null && od != null && od.length == 4) {
-                this.inputOuterDiameter1.setText(formatSignedDeviationSlotForUi(od[0]));
-                this.inputOuterDiameter2.setText(formatSignedDeviationSlotForUi(od[1]));
-                this.inputOuterDiameter3.setText(formatSignedDeviationSlotForUi(od[2]));
-                this.inputOuterDiameter4.setText(formatSignedDeviationSlotForUi(od[3]));
-            }
-            if (this.inputEllipticity != null) {
-                this.inputEllipticity.setText(md.getEllipticity() == null ? "" : formatInteger(md.getEllipticity()));
-            }
-            if (this.inputConicity != null) {
-                this.inputConicity.setText(md.getConicity() == null ? "" : formatInteger(md.getConicity()));
-            }
-            double[] hd = md.getHeightDeviations();
-            if (this.inputHeight1 != null && hd != null && hd.length == 2) {
-                this.inputHeight1.setText(formatSignedDeviationSlotForUi(hd[0]));
-                this.inputHeight2.setText(formatSignedDeviationSlotForUi(hd[1]));
-            }
-            if (this.inputParallelism != null) {
-                this.inputParallelism.setText(md.getParallelism() == null ? "" : formatInteger(md.getParallelism()));
-            }
-            if (this.inputWarpage != null) {
-                this.inputWarpage.setText(md.getWarpage() == null ? "" : formatInteger(md.getWarpage()));
-            }
-            if (this.inputVerticalDifference != null) {
-                this.inputVerticalDifference.setText(md.getVerticalDifference() == null ? "" : formatInteger(md.getVerticalDifference()));
-            }
-            if (this.inputOuterCoating != null) {
-                this.inputOuterCoating.setText(md.getOuterCoatingThickness() == null ? "" : formatTwoDecimals(md.getOuterCoatingThickness()));
-            }
-            if (this.inputEndCoating != null) {
-                this.inputEndCoating.setText(md.getEndCoatingThickness() == null ? "" : formatDouble(md.getEndCoatingThickness()));
-            }
-            if (this.inputOuterRoughness != null) {
-                this.inputOuterRoughness.setText(md.getOuterRoughness() == null ? "" : formatThreeDecimals(md.getOuterRoughness()));
-            }
-            if (this.inputEndRoughness != null) {
-                this.inputEndRoughness.setText(md.getEndRoughness() == null ? "" : formatThreeDecimals(md.getEndRoughness()));
-            }
-            if (this.insulationRadioGroup != null) {
-                setInsulationUiSelection(md.getInsulationChoice());
-            }
-            if (this.inputCapacitance != null) {
-                this.inputCapacitance.setText(md.getCapacitance() == null ? "" : formatTwoDecimals(md.getCapacitance()));
-            }
-        } finally {
-            this.suppressWatcherCallback = false;
-        }
-    }
-
-    private void inflateAndAttachDataRow(LayoutInflater inflater, int dataRowIndex) {
-        if (this.cimoFormPagedRowsHost == null || dataRowIndex < 0 || dataRowIndex >= CIMO_FORM_DATA_ROW_COUNT) {
-            return;
-        }
-        View row = inflater.inflate(CIMO_FORM_ROW_LAYOUTS[dataRowIndex], this.cimoFormPagedRowsHost, false);
-        row.setTag(Integer.valueOf(dataRowIndex));
-        wireMeasurementRefsForDataRow(dataRowIndex, row);
-        this.cimoFormPagedRowsHost.addView(row);
-    }
-
-    private void rebuildCimoFormPagedSurface() {
-        if (this.cimoFormPagedRowsHost == null) {
-            return;
-        }
-        mergeMeasurementDataFromCurrentViews();
-        this.cimoFormPagedRowsHost.removeAllViews();
-        clearTableMeasurementViewRefs();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        int maxPage = cimoEffectiveLastPageIndex();
-        if (this.cimoFormPageIndex < 0) {
-            this.cimoFormPageIndex = 0;
-        }
-        if (this.cimoFormPageIndex > maxPage) {
-            this.cimoFormPageIndex = maxPage;
-        }
-        int[] pair = CIMO_FORM_PAGE_ROWS[this.cimoFormPageIndex];
-        int a = pair[0];
-        int b = pair[1];
-        inflateAndAttachDataRow(inflater, a);
-        if (b >= 0 && b < CIMO_FORM_DATA_ROW_COUNT) {
-            View div = inflater.inflate(R.layout.form_row_divider, this.cimoFormPagedRowsHost, false);
-            div.setTag(CIMO_DIVIDER_TAG);
-            this.cimoFormPagedRowsHost.addView(div);
-            inflateAndAttachDataRow(inflater, b);
-        }
-        populateVisibleFieldsFromMeasurementModel();
-        applyOuterDiameterInputConstraints();
-        applyHeightDeviationInputConstraints();
-        attachCimoPagedMeasurementWatchers();
-        refreshTableResultViews();
-    }
-
-    private void attachCimoPagedMeasurementWatchers() {
+    private void bindAutoJudgeWatchers() {
         TextWatcher watcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -1449,277 +1986,81 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (MainActivity.this.suppressWatcherCallback) {
+                if (suppressWatcherCallback) {
                     return;
                 }
-                MainActivity.this.refreshFromInputsAndJudge();
+                refreshFromInputsAndJudge();
             }
         };
         EditText[] fields = getAllInputFields();
         for (int i = 0; i < fields.length; i++) {
             final int arrayIndex = i;
-            EditText editText = fields[i];
-            if (editText == null) {
-                continue;
+            EditText editText = fields[arrayIndex];
+            if (BuildConfig.CIMO_DEVICE) {
+                editText.setShowSoftInputOnFocus(false);
+                attachCimoHideDigitsFromAccessibilityTree(editText, arrayIndex);
+                editText.setOnKeyListener(cimoDataFieldKeyListener);
+                editText.setOnTouchListener(cimoDataFieldTouchListener);
             }
-            editText.setShowSoftInputOnFocus(false);
-            attachCimoHideDigitsFromAccessibilityTree(editText, arrayIndex);
-            editText.setOnKeyListener(this.cimoDataFieldKeyListener);
-            editText.setOnTouchListener(this.cimoDataFieldTouchListener);
             editText.addTextChangedListener(watcher);
             editText.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 @Override
                 public void onFocusChange(View v, boolean hasFocus) {
                     if (hasFocus) {
-                        MainActivity.this.currentInputIndex = MainActivity.this.mapArrayIndexToLogicalIndex(arrayIndex);
-                        MainActivity.this.updateCurrentInputRowHighlight();
+                        currentInputIndex = mapArrayIndexToLogicalIndex(arrayIndex);
+                        updateCurrentInputRowHighlight();
                     }
-                    if (hasFocus) {
+                    if (BuildConfig.CIMO_DEVICE && hasFocus) {
                         v.post(new Runnable() {
                             @Override
                             public void run() {
-                                MainActivity.this.cimoSuppressImeIfFocusWithoutPermission();
+                                cimoSuppressImeIfFocusWithoutPermission();
                             }
                         });
                     }
                 }
             });
         }
-        if (this.insulationRadioGroup != null) {
-            this.insulationRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+        if (insulationRadioGroup != null) {
+            insulationRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(RadioGroup group, int checkedId) {
-                    MainActivity.this.currentInputIndex = 15;
-                    MainActivity.this.updateCurrentInputRowHighlight();
-                    if (MainActivity.this.suppressWatcherCallback) {
+                    currentInputIndex = 15;
+                    updateCurrentInputRowHighlight();
+                    if (suppressWatcherCallback) {
                         return;
                     }
-                    MainActivity.this.refreshFromInputsAndJudge();
+                    refreshFromInputsAndJudge();
                 }
             });
         }
-    }
-
-    private void syncMeasurementDataFromDraftPrefs() {
-        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, 0);
-        Map<String, ?> all = prefs.getAll();
-        if (all == null || all.isEmpty()) {
-            return;
-        }
-        if (this.measurementData == null) {
-            this.measurementData = new MeasurementData();
-        }
-        try {
-            double[] outer = new double[4];
-            boolean outerOk = true;
-            for (int i = 0; i < 4; i++) {
-                String key = i == 0 ? KEY_DRAFT_OUTER_1 : i == 1 ? KEY_DRAFT_OUTER_2 : i == 2 ? KEY_DRAFT_OUTER_3 : KEY_DRAFT_OUTER_4;
-                Double v = parseDoubleOrNull(prefs.getString(key, ""));
-                if (v == null) {
-                    outerOk = false;
-                    break;
-                }
-                outer[i] = Math.round(v.doubleValue());
-            }
-            if (outerOk) {
-                this.measurementData.setOuterDeviations(outer);
-            }
-            this.measurementData.setEllipticity(roundToIntegerDouble(parseDoubleOrNull(prefs.getString(KEY_DRAFT_ELLIPTICITY, ""))));
-            this.measurementData.setConicity(roundToIntegerDouble(parseDoubleOrNull(prefs.getString(KEY_DRAFT_CONICITY, ""))));
-            double[] h = new double[2];
-            Double h1 = parseDoubleOrNull(prefs.getString(KEY_DRAFT_HEIGHT_1, ""));
-            Double h2 = parseDoubleOrNull(prefs.getString(KEY_DRAFT_HEIGHT_2, ""));
-            if (h1 != null && h2 != null) {
-                h[0] = Math.round(h1.doubleValue());
-                h[1] = Math.round(h2.doubleValue());
-                this.measurementData.setHeightDeviations(h);
-            }
-            this.measurementData.setParallelism(roundToIntegerDouble(parseDoubleOrNull(prefs.getString(KEY_DRAFT_PARALLELISM, ""))));
-            this.measurementData.setWarpage(roundToIntegerDouble(parseDoubleOrNull(prefs.getString(KEY_DRAFT_WARPAGE, ""))));
-            this.measurementData.setVerticalDifference(roundToIntegerDouble(parseDoubleOrNull(prefs.getString(KEY_DRAFT_VERTICAL_DIFF, ""))));
-            this.measurementData.setOuterCoatingThickness(roundToTwoDecimals(parseDoubleOrNull(prefs.getString(KEY_DRAFT_OUTER_COATING, ""))));
-            this.measurementData.setEndCoatingThickness(roundToThreeDecimals(parseDoubleOrNull(prefs.getString(KEY_DRAFT_END_COATING, ""))));
-            this.measurementData.setOuterRoughness(roundToThreeDecimals(parseDoubleOrNull(prefs.getString(KEY_DRAFT_OUTER_ROUGHNESS, ""))));
-            this.measurementData.setEndRoughness(roundToThreeDecimals(parseDoubleOrNull(prefs.getString(KEY_DRAFT_END_ROUGHNESS, ""))));
-            this.measurementData.setCapacitance(roundToTwoDecimals(parseDoubleOrNull(prefs.getString(KEY_DRAFT_CAPACITANCE, ""))));
-            String insPick = prefs.getString(KEY_DRAFT_INSULATION, "");
-            if ("gt".equals(insPick)) {
-                this.measurementData.setInsulationChoice(2);
-            } else if ("eq".equals(insPick)) {
-                this.measurementData.setInsulationChoice(1);
-            } else if ("lt".equals(insPick)) {
-                this.measurementData.setInsulationChoice(0);
-            }
-            String app = prefs.getString(KEY_DRAFT_APPEARANCE, "");
-            if ("ok".equals(app)) {
-                this.measurementData.setAppearance(Boolean.TRUE);
-            } else if ("not".equals(app)) {
-                this.measurementData.setAppearance(Boolean.FALSE);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private void restoreDraftCurrentIndexFromPrefsIfAny() {
-        SharedPreferences prefs = getSharedPreferences(DRAFT_PREFS_NAME, 0);
-        if (prefs.contains(KEY_DRAFT_CURRENT_INDEX)) {
-            this.currentInputIndex = prefs.getInt(KEY_DRAFT_CURRENT_INDEX, 0);
-        }
-    }
-
-    private void mergeMeasurementDataFromCurrentViews() {
-        if (this.measurementData == null) {
-            this.measurementData = new MeasurementData();
-        }
-        MeasurementData md = this.measurementData;
-        double[] mergedOuter = mergeOuterDiameterValuesFromInputs();
-        if (mergedOuter != null) {
-            md.setOuterDeviations(mergedOuter);
-        }
-        if (this.inputEllipticity != null) {
-            md.setEllipticity(roundToIntegerDouble(parseDoubleOrNull(editTextString(this.inputEllipticity))));
-        }
-        if (this.inputConicity != null) {
-            md.setConicity(roundToIntegerDouble(parseDoubleOrNull(editTextString(this.inputConicity))));
-        }
-        double[] mergedHeight = mergeHeightDeviationsFromInputs();
-        if (mergedHeight != null) {
-            md.setHeightDeviations(mergedHeight);
-        }
-        if (this.inputParallelism != null) {
-            md.setParallelism(roundToIntegerDouble(parseDoubleOrNull(editTextString(this.inputParallelism))));
-        }
-        if (this.inputWarpage != null) {
-            md.setWarpage(roundToIntegerDouble(parseDoubleOrNull(editTextString(this.inputWarpage))));
-        }
-        if (this.inputVerticalDifference != null) {
-            md.setVerticalDifference(roundToIntegerDouble(parseDoubleOrNull(editTextString(this.inputVerticalDifference))));
-        }
-        if (this.inputOuterCoating != null) {
-            md.setOuterCoatingThickness(roundToTwoDecimals(parseDoubleOrNull(editTextString(this.inputOuterCoating))));
-        }
-        if (this.inputEndCoating != null) {
-            md.setEndCoatingThickness(roundToThreeDecimals(parseDoubleOrNull(editTextString(this.inputEndCoating))));
-        }
-        if (this.inputOuterRoughness != null) {
-            md.setOuterRoughness(roundToThreeDecimals(parseDoubleOrNull(editTextString(this.inputOuterRoughness))));
-        }
-        if (this.inputEndRoughness != null) {
-            md.setEndRoughness(roundToThreeDecimals(parseDoubleOrNull(editTextString(this.inputEndRoughness))));
-        }
-        if (this.insulationRadioGroup != null) {
-            md.setInsulationChoice(readInsulationFromUi());
-        }
-        if (this.inputCapacitance != null) {
-            md.setCapacitance(roundToTwoDecimals(parseDoubleOrNull(editTextString(this.inputCapacitance))));
-        }
-        md.setAppearance(readAppearanceFromUi());
-    }
-
-    private double[] mergeOuterDiameterValuesFromInputs() {
-        EditText[] fields = getOuterDiameterInputFields();
-        double[] prev = this.measurementData != null ? this.measurementData.getOuterDeviations() : null;
-        boolean anyVisible = false;
-        for (EditText f : fields) {
-            if (f != null) {
-                anyVisible = true;
-                break;
-            }
-        }
-        if (!anyVisible) {
-            return prev;
-        }
-        double[] out = new double[4];
-        for (int i = 0; i < 4; i++) {
-            if (fields[i] != null) {
-                String s = editTextString(fields[i]);
-                if (s != null && !s.trim().isEmpty()) {
-                    Double v = parseDoubleOrNull(s);
-                    out[i] = v != null ? Math.round(v.doubleValue()) : Double.NaN;
-                } else {
-                    out[i] = (prev != null && prev.length == 4) ? prev[i] : Double.NaN;
-                }
-            } else if (prev != null && prev.length == 4) {
-                out[i] = prev[i];
-            } else {
-                out[i] = Double.NaN;
-            }
-        }
-        return coalesceAllNaNSlotArrayToNull(out);
-    }
-
-    private double[] mergeHeightDeviationsFromInputs() {
-        EditText[] fields = getHeightInputFields();
-        double[] prev = this.measurementData != null ? this.measurementData.getHeightDeviations() : null;
-        boolean anyVisible = false;
-        for (EditText f : fields) {
-            if (f != null) {
-                anyVisible = true;
-                break;
-            }
-        }
-        if (!anyVisible) {
-            return prev;
-        }
-        double[] out = new double[2];
-        for (int i = 0; i < 2; i++) {
-            if (fields[i] != null) {
-                String s = editTextString(fields[i]);
-                if (s != null && !s.trim().isEmpty()) {
-                    Double v = parseDoubleOrNull(s);
-                    out[i] = v != null ? Math.round(v.doubleValue()) : Double.NaN;
-                } else {
-                    out[i] = (prev != null && prev.length == 2) ? prev[i] : Double.NaN;
-                }
-            } else if (prev != null && prev.length == 2) {
-                out[i] = prev[i];
-            } else {
-                out[i] = Double.NaN;
-            }
-        }
-        return coalesceAllNaNSlotArrayToNull(out);
-    }
-
-    /** 若数组全为 NaN（无任何有效槽位），返回 null，避免把模型写成「全空数组」。 */
-    private static double[] coalesceAllNaNSlotArrayToNull(double[] slots) {
-        if (slots == null) {
-            return null;
-        }
-        for (double v : slots) {
-            if (!Double.isNaN(v)) {
-                return slots;
-            }
-        }
-        return null;
-    }
-
-    private static String formatSignedDeviationSlotForUi(double v) {
-        return Double.isNaN(v) ? "" : String.valueOf(Math.round(v));
-    }
-
-    private void bindAutoJudgeWatchers() {
-        attachCimoPagedMeasurementWatchers();
-        if (this.appearanceRadioGroup != null) {
-            this.appearanceRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+        if (appearanceRadioGroup != null) {
+            appearanceRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(RadioGroup group, int checkedId) {
-                    MainActivity.this.currentInputIndex = 17;
-                    MainActivity.this.updateCurrentInputRowHighlight();
-                    if (MainActivity.this.suppressWatcherCallback) {
+                    currentInputIndex = 17;
+                    updateCurrentInputRowHighlight();
+                    if (suppressWatcherCallback) {
                         return;
                     }
-                    MainActivity.this.refreshFromInputsAndJudge();
+                    refreshFromInputsAndJudge();
                 }
             });
         }
     }
 
     private EditText[] getAllInputFields() {
-        return new EditText[]{this.inputOuterDiameter1, this.inputOuterDiameter2, this.inputOuterDiameter3, this.inputOuterDiameter4, this.inputEllipticity, this.inputConicity, this.inputHeight1, this.inputHeight2, this.inputParallelism, this.inputWarpage, this.inputVerticalDifference, this.inputOuterCoating, this.inputEndCoating, this.inputOuterRoughness, this.inputEndRoughness, this.inputCapacitance};
+        return new EditText[]{
+                inputOuterDiameter1, inputOuterDiameter2, inputOuterDiameter3, inputOuterDiameter4,
+                inputEllipticity, inputConicity, inputHeight1, inputHeight2, inputParallelism,
+                inputWarpage, inputVerticalDifference, inputOuterCoating, inputEndCoating,
+                inputOuterRoughness, inputEndRoughness, inputCapacitance
+        };
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public int mapArrayIndexToLogicalIndex(int arrayIndex) {
+    private static final int LOGICAL_FIELD_COUNT = 18;
+
+    private int mapArrayIndexToLogicalIndex(int arrayIndex) {
         if (arrayIndex < 15) {
             return arrayIndex;
         }
@@ -1727,7 +2068,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int mapLogicalToArrayIndex(int logicalIndex) {
-        if (logicalIndex < 0 || logicalIndex > 17 || logicalIndex == 15 || logicalIndex == 17) {
+        if (logicalIndex < 0 || logicalIndex > 17) {
+            return -1;
+        }
+        if (logicalIndex == 15) {
+            return -1;
+        }
+        if (logicalIndex == 17) {
             return -1;
         }
         if (logicalIndex <= 14) {
@@ -1749,7 +2096,15 @@ public class MainActivity extends AppCompatActivity {
         return -1;
     }
 
-    private int resolveLogicalIndexForCimoVoiceNumeric() {
+    /**
+     * 纯数字语音写入目标逻辑项：优先真实焦点，其次 CIMO 近期触摸格，最后 {@link #currentInputIndex}。
+     * 绝缘单选会把逻辑项固化为 15；录入粗糙度等时用焦点/触摸格避免误写。
+     */
+    private int resolveLogicalIndexForVoiceNumeric() {
+        // 逻辑项已在绝缘/外观单选行时，禁止按残留 EditText 焦点把数字写到粗糙度等格
+        if (currentInputIndex == 15 || currentInputIndex == 17) {
+            return currentInputIndex;
+        }
         EditText focused = getStrictlyFocusedMeasurementEditText();
         if (focused != null) {
             int li = editTextToLogicalIndex(focused);
@@ -1757,43 +2112,74 @@ public class MainActivity extends AppCompatActivity {
                 return li;
             }
         }
-        EditText byCurrentIndex = getMeasurementEditTextForLogicalIndex(this.currentInputIndex);
-        if (byCurrentIndex != null) {
-            return this.currentInputIndex;
-        }
-        if (this.cimoLastTouchedDataField != null) {
-            long age = System.currentTimeMillis() - this.cimoLastDataFieldTouchTimeMs;
-            if (age >= 0 && age < CIMO_VOICE_TOUCH_TARGET_MS) {
-                int li2 = editTextToLogicalIndex(this.cimoLastTouchedDataField);
-                if (li2 >= 0) {
-                    return li2;
+        if (cimoLastTouchedDataField != null) {
+            long age = System.currentTimeMillis() - cimoLastDataFieldTouchTimeMs;
+            if (age >= 0L && age < 800L) {
+                int li = editTextToLogicalIndex(cimoLastTouchedDataField);
+                if (li >= 0) {
+                    return li;
                 }
             }
         }
-        return this.currentInputIndex;
+        return currentInputIndex;
     }
 
     private EditText[] getOuterDiameterInputFields() {
-        return new EditText[]{this.inputOuterDiameter1, this.inputOuterDiameter2, this.inputOuterDiameter3, this.inputOuterDiameter4};
+        return new EditText[]{inputOuterDiameter1, inputOuterDiameter2, inputOuterDiameter3, inputOuterDiameter4};
     }
 
     private EditText[] getHeightInputFields() {
-        return new EditText[]{this.inputHeight1, this.inputHeight2};
+        return new EditText[]{inputHeight1, inputHeight2};
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void refreshFromInputsAndJudge() {
-        mergeMeasurementDataFromCurrentViews();
-        refreshTableResultViews();
+    private void refreshFromInputsAndJudge() {
+        measurementData = new MeasurementData();
+        measurementData.setOuterDeviations(parseOuterDiameterValuesFromInputs());
+        measurementData.setEllipticity(roundToIntegerDouble(parseDoubleOrNull(inputEllipticity.getText().toString())));
+        measurementData.setConicity(roundToIntegerDouble(parseDoubleOrNull(inputConicity.getText().toString())));
+        measurementData.setHeightDeviations(parseHeightDeviationsFromInputs());
+        measurementData.setParallelism(roundToIntegerDouble(parseDoubleOrNull(inputParallelism.getText().toString())));
+        measurementData.setWarpage(roundToIntegerDouble(parseDoubleOrNull(inputWarpage.getText().toString())));
+        measurementData.setVerticalDifference(roundToIntegerDouble(parseDoubleOrNull(inputVerticalDifference.getText().toString())));
+        measurementData.setOuterCoatingThickness(roundToTwoDecimals(parseDoubleOrNull(inputOuterCoating.getText().toString())));
+        measurementData.setEndCoatingThickness(roundToThreeDecimals(parseDoubleOrNull(inputEndCoating.getText().toString())));
+        measurementData.setOuterRoughness(roundToThreeDecimals(parseDoubleOrNull(inputOuterRoughness.getText().toString())));
+        measurementData.setEndRoughness(roundToThreeDecimals(parseDoubleOrNull(inputEndRoughness.getText().toString())));
+        measurementData.setInsulationChoice(readInsulationFromUi());
+        measurementData.setCapacitance(roundToTwoDecimals(parseDoubleOrNull(inputCapacitance.getText().toString())));
+        measurementData.setAppearance(readAppearanceFromUi());
+        scheduleRefreshTableResultViews();
         saveDraftInputs();
     }
 
+    /** 四格均有有效数时返回长度 4 数组，否则 null。 */
     private double[] parseOuterDiameterValuesFromInputs() {
-        return mergeOuterDiameterValuesFromInputs();
+        EditText[] fields = getOuterDiameterInputFields();
+        double[] out = new double[4];
+        for (int i = 0; i < fields.length; i++) {
+            String raw = fields[i].getText() == null ? "" : fields[i].getText().toString();
+            Double v = parseDoubleOrNull(raw);
+            if (v == null) {
+                return null;
+            }
+            out[i] = (double) Math.round(v);
+        }
+        return out;
     }
 
+    /** 两格均有有效数时返回长度 2 数组(整µm)，否则 null。 */
     private double[] parseHeightDeviationsFromInputs() {
-        return mergeHeightDeviationsFromInputs();
+        EditText[] fields = getHeightInputFields();
+        double[] out = new double[2];
+        for (int i = 0; i < fields.length; i++) {
+            String raw = fields[i].getText() == null ? "" : fields[i].getText().toString();
+            Double v = parseDoubleOrNull(raw);
+            if (v == null) {
+                return null;
+            }
+            out[i] = (double) Math.round(v);
+        }
+        return out;
     }
 
     private Double parseDoubleOrNull(String input) {
@@ -1802,7 +2188,7 @@ public class MainActivity extends AppCompatActivity {
             return null;
         }
         try {
-            return Double.valueOf(Double.parseDouble(value));
+            return Double.parseDouble(value);
         } catch (NumberFormatException e) {
             return null;
         }
@@ -1816,50 +2202,41 @@ public class MainActivity extends AppCompatActivity {
         if (value.contains("不合格")) {
             return false;
         }
-        return value.contains("合格") ? true : null;
-    }
-
-    private void setResultTextMaybe(TextView view, String value) {
-        if (view != null) {
-            setResultText(view, value);
+        if (value.contains("合格")) {
+            return true;
         }
+        return null;
     }
 
     private void refreshTableResultViews() {
-        MeasurementData md = this.measurementData;
-        if (md == null) {
-            return;
-        }
-        String tOuter = evaluateOuterDeviations(md.getOuterDeviations());
-        String tEll = evaluateMax(md.getEllipticity(), 3.0d);
-        String tCon = evaluateMax(md.getConicity(), 3.0d);
-        String tHeight = evaluateHeightDeviations(md.getHeightDeviations());
-        String tPar = evaluateMax(md.getParallelism(), PARALLELISM_MAX);
-        String tWar = evaluateNoRule(md.getWarpage());
-        String tVer = evaluateNoRule(md.getVerticalDifference());
-        String tOC = evaluateRange(md.getOuterCoatingThickness(), OUTER_COATING_MIN, OUTER_COATING_MAX);
-        String tEC = evaluateRange(md.getEndCoatingThickness(), END_COATING_MIN, END_COATING_MAX);
-        String tOR = evaluateMax(md.getOuterRoughness(), 1.0d);
-        String tER = evaluateMax(md.getEndRoughness(), 1.0d);
-        String tIns = evaluateInsulationResultChoice(md.getInsulationChoice());
-        String tCap = evaluateLess(md.getCapacitance(), CAPACITANCE_MAX);
-        String tApp = evaluateAppearance(md.isAppearance());
-        setResultTextMaybe(this.resultOuterDiameter, tOuter);
-        setResultTextMaybe(this.resultEllipticity, tEll);
-        setResultTextMaybe(this.resultConicity, tCon);
-        setResultTextMaybe(this.resultHeight, tHeight);
-        setResultTextMaybe(this.resultParallelism, tPar);
-        setResultTextMaybe(this.resultWarpage, tWar);
-        setResultTextMaybe(this.resultVerticalDifference, tVer);
-        setResultTextMaybe(this.resultOuterCoating, tOC);
-        setResultTextMaybe(this.resultEndCoating, tEC);
-        setResultTextMaybe(this.resultOuterRoughness, tOR);
-        setResultTextMaybe(this.resultEndRoughness, tER);
-        setResultTextMaybe(this.resultInsulation, tIns);
-        setResultTextMaybe(this.resultCapacitance, tCap);
-        setResultTextMaybe(this.resultAppearance, tApp);
-        if (md.isComplete()) {
-            boolean allQualified = "合格".equals(tOuter) && "合格".equals(tEll) && "合格".equals(tCon) && "合格".equals(tHeight) && "合格".equals(tPar) && "合格".equals(tOC) && "合格".equals(tEC) && "合格".equals(tOR) && "合格".equals(tER) && "合格".equals(tIns) && "合格".equals(tCap) && "合格".equals(tApp);
+        setResultText(resultOuterDiameter, evaluateOuterDeviations(measurementData.getOuterDeviations()));
+        setResultText(resultEllipticity, evaluateMax(measurementData.getEllipticity(), ELLIPTICITY_MAX));
+        setResultText(resultConicity, evaluateMax(measurementData.getConicity(), CONICITY_MAX));
+        setResultText(resultHeight, evaluateHeightDeviations(measurementData.getHeightDeviations()));
+        setResultText(resultParallelism, evaluateMax(measurementData.getParallelism(), PARALLELISM_MAX));
+        setResultText(resultWarpage, evaluateNoRule(measurementData.getWarpage()));
+        setResultText(resultVerticalDifference, evaluateNoRule(measurementData.getVerticalDifference()));
+        setResultText(resultOuterCoating, evaluateRange(measurementData.getOuterCoatingThickness(), OUTER_COATING_MIN, OUTER_COATING_MAX));
+        setResultText(resultEndCoating, evaluateRange(measurementData.getEndCoatingThickness(), END_COATING_MIN, END_COATING_MAX));
+        setResultText(resultOuterRoughness, evaluateMax(measurementData.getOuterRoughness(), ROUGHNESS_OUTER_MAX));
+        setResultText(resultEndRoughness, evaluateMax(measurementData.getEndRoughness(), ROUGHNESS_END_MAX));
+        setResultText(resultInsulation, evaluateInsulationResultChoice(measurementData.getInsulationChoice()));
+        setResultText(resultCapacitance, evaluateLess(measurementData.getCapacitance(), CAPACITANCE_MAX));
+        setResultText(resultAppearance, evaluateAppearance(measurementData.isAppearance()));
+
+        if (measurementData.isComplete()) {
+            boolean allQualified = "合格".contentEquals(resultOuterDiameter.getText())
+                    && "合格".contentEquals(resultEllipticity.getText())
+                    && "合格".contentEquals(resultConicity.getText())
+                    && "合格".contentEquals(resultHeight.getText())
+                    && "合格".contentEquals(resultParallelism.getText())
+                    && "合格".contentEquals(resultOuterCoating.getText())
+                    && "合格".contentEquals(resultEndCoating.getText())
+                    && "合格".contentEquals(resultOuterRoughness.getText())
+                    && "合格".contentEquals(resultEndRoughness.getText())
+                    && "合格".contentEquals(resultInsulation.getText())
+                    && "合格".contentEquals(resultCapacitance.getText())
+                    && "合格".contentEquals(resultAppearance.getText());
             setFinalConclusionText("结论：" + (allQualified ? "合格" : "不合格"));
         } else {
             setFinalConclusionText("结论：待判定（数据未录全）");
@@ -1867,23 +2244,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setFinalConclusionText(CharSequence text) {
-        if (this.finalConclusionTextView == null) {
+        if (finalConclusionTextView == null) {
             return;
         }
-        this.finalConclusionTextView.setText(text);
+        finalConclusionTextView.setText(text);
         applyFinalConclusionAppearance(text);
     }
 
+    /** 结论文案着色：先判「不合格」再判「合格」，避免「不合格」含「合格」子串误判。 */
     private void applyFinalConclusionAppearance(CharSequence text) {
-        int colorRes;
-        if (this.finalConclusionTextView == null) {
+        if (finalConclusionTextView == null) {
             return;
         }
         if (text == null) {
-            this.finalConclusionTextView.setTextColor(ContextCompat.getColor(this, R.color.result_muted));
+            finalConclusionTextView.setTextColor(ContextCompat.getColor(this, R.color.result_muted));
             return;
         }
         String s = text.toString();
+        int colorRes;
         if (s.contains("不合格")) {
             colorRes = R.color.result_fail;
         } else if (s.contains("合格")) {
@@ -1891,10 +2269,13 @@ public class MainActivity extends AppCompatActivity {
         } else {
             colorRes = R.color.result_muted;
         }
-        this.finalConclusionTextView.setTextColor(ContextCompat.getColor(this, colorRes));
+        finalConclusionTextView.setTextColor(ContextCompat.getColor(this, colorRes));
     }
 
     private void setResultText(TextView view, String value) {
+        if (view == null) {
+            return;
+        }
         view.setText(value);
         if ("不合格".equals(value)) {
             view.setTextColor(ContextCompat.getColor(this, R.color.result_fail));
@@ -1910,7 +2291,7 @@ public class MainActivity extends AppCompatActivity {
             return "--";
         }
         for (double v : values) {
-            if (Double.isNaN(v) || v < -10.0d || v > OUTER_DIAMETER_DEVIATION_MAX) {
+            if (v < OUTER_DIAMETER_DEVIATION_MIN || v > OUTER_DIAMETER_DEVIATION_MAX) {
                 return "不合格";
             }
         }
@@ -1921,7 +2302,8 @@ public class MainActivity extends AppCompatActivity {
         if (v == null || v.length != 4) {
             return "--";
         }
-        return String.format(Locale.getDefault(), "%s, %s, %s, %s", formatSignedDeviationSlotForUi(v[0]), formatSignedDeviationSlotForUi(v[1]), formatSignedDeviationSlotForUi(v[2]), formatSignedDeviationSlotForUi(v[3]));
+        return String.format(Locale.getDefault(), "%d, %d, %d, %d",
+                Math.round(v[0]), Math.round(v[1]), Math.round(v[2]), Math.round(v[3]));
     }
 
     private String evaluateHeightDeviations(double[] values) {
@@ -1929,7 +2311,7 @@ public class MainActivity extends AppCompatActivity {
             return "--";
         }
         for (double v : values) {
-            if (Double.isNaN(v) || v < HEIGHT_DEVIATION_MIN || v > -10.0d) {
+            if (v < HEIGHT_DEVIATION_MIN || v > HEIGHT_DEVIATION_MAX) {
                 return "不合格";
             }
         }
@@ -1940,55 +2322,62 @@ public class MainActivity extends AppCompatActivity {
         if (v == null || v.length != 2) {
             return "--";
         }
-        return String.format(Locale.getDefault(), "%s, %s", formatSignedDeviationSlotForUi(v[0]), formatSignedDeviationSlotForUi(v[1]));
+        return String.format(Locale.getDefault(), "%d, %d", Math.round(v[0]), Math.round(v[1]));
     }
 
     private String evaluateRange(Double value, double min, double max) {
-        return value == null ? "--" : (value.doubleValue() < min || value.doubleValue() > max) ? "不合格" : "合格";
+        if (value == null) return "--";
+        return value >= min && value <= max ? "合格" : "不合格";
     }
 
     private String evaluateMax(Double value, double max) {
-        return value == null ? "--" : value.doubleValue() <= max ? "合格" : "不合格";
+        if (value == null) return "--";
+        return value <= max ? "合格" : "不合格";
     }
 
     private String evaluateLess(Double value, double max) {
-        return value == null ? "--" : value.doubleValue() < max ? "合格" : "不合格";
+        if (value == null) return "--";
+        return value < max ? "合格" : "不合格";
     }
 
     private String evaluateInsulationResultChoice(Integer choice) {
         if (choice == null) {
             return "--";
         }
-        return choice.intValue() == 2 ? "合格" : "不合格";
+        return (choice == INSULATION_CHOICE_GT) ? "合格" : "不合格";
     }
 
     private String formatInsulationConclusionValue(Integer choice) {
         if (choice == null) {
             return "--";
         }
-        if (choice.intValue() == 2) {
+        if (choice == INSULATION_CHOICE_GT) {
             return "＞1";
         }
-        if (choice.intValue() == 1) {
+        if (choice == INSULATION_CHOICE_EQ) {
             return "＝1";
         }
         return "＜1";
     }
 
     private String evaluateAppearance(Boolean value) {
-        return value == null ? "--" : value.booleanValue() ? "合格" : "不合格";
+        if (value == null) return "--";
+        return value ? "合格" : "不合格";
     }
 
+    /** 翘曲、垂直差等无阈值项：有值则「是否合格」列显示「实测」。 */
     private String evaluateNoRule(Double value) {
-        return value == null ? "--" : "实测";
+        if (value == null) return "--";
+        return "实测";
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void processVoiceForCurrentItem(String voiceText) {
+    private void processVoiceForCurrentItem(String voiceText) {
         if (voiceText == null || voiceText.trim().isEmpty()) {
             return;
         }
+
         String normalized = normalizeSpeechText(voiceText);
+
         if (tryClearItemByVoice(normalized)) {
             return;
         }
@@ -2012,59 +2401,110 @@ public class MainActivity extends AppCompatActivity {
             openSoftInputByVoiceCommand();
             return;
         }
-        if (this.btnFormChunkPrev != null && this.btnFormChunkPrev.getVisibility() == 0) {
+
+        if (BuildConfig.CIMO_DEVICE
+                && btnFormChunkPrev != null
+                && btnFormChunkPrev.getVisibility() == View.VISIBLE) {
             if (cimoVoiceRequestsFormPageNext(normalized)) {
                 cimoAdvanceFormChunkPage(1);
                 return;
-            } else if (cimoVoiceRequestsFormPagePrev(normalized)) {
+            }
+            if (cimoVoiceRequestsFormPagePrev(normalized)) {
                 cimoAdvanceFormChunkPage(-1);
                 return;
             }
         }
-        if (applyInsulationVoiceShortcut(normalized) || tryCimoVoiceNumericDataFirst(normalized)) {
+
+        String cleanedText = removeControlCommands(normalized);
+        if (applyInsulationDiscretePickIfParsed(normalized)) {
             return;
         }
+        if (applyInsulationDiscretePickIfParsed(cleanedText)) {
+            return;
+        }
+
+        if (tryVoiceNumericDataFirst(normalized)) {
+            return;
+        }
+
         int targetIndex = resolveFieldIndexByVoice(normalized);
         if (targetIndex >= 0 && !containsAnyNumericToken(normalized)) {
             focusInputByIndex(targetIndex);
             showVoiceStatusToast("已跳转到" + getFieldLabelByIndex(targetIndex));
             return;
         }
-        String cleanedText = removeControlCommands(normalized);
+
         if (!cleanedText.isEmpty()) {
+            // 数据优先：当语音文本与设备指令冲突时，先尝试写入数据
             if (applyAppearanceVoiceShortcut(cleanedText)) {
                 return;
             }
             boolean applied = parseMeasurementData(cleanedText);
+            if (!applied && isVoiceRoutingTargetInsulationRow()) {
+                if (applyInsulationDiscretePickIfParsed(cleanedText)) {
+                    syncInputsFromMeasurementData();
+                    focusInputByIndex(15);
+                    showVoiceStatusToast("语音已录入绝缘项");
+                    return;
+                }
+                if (matchesInsulationDiscreteTierPhrase(cleanedText)) {
+                    showVoiceStatusToast("请说明：大于1、等于1或小于1");
+                    return;
+                }
+            }
             if (!applied) {
-                String numeric = extractFirstNumberToken(cleanedText);
-                EditText numericTarget = getMeasurementEditTextForLogicalIndex(resolveLogicalIndexForCimoVoiceNumeric());
+                int logicalForNumeric = BuildConfig.CIMO_DEVICE
+                        ? resolveLogicalIndexForVoiceNumeric()
+                        : currentInputIndex;
+                String numeric = extractFirstNumberToken(cleanedText, logicalForNumeric);
+                numeric = sanitizeUnsignedNumericTokenForVoice(numeric, cleanedText, logicalForNumeric);
+                EditText numericTarget = BuildConfig.CIMO_DEVICE
+                        ? getMeasurementEditTextForLogicalIndex(resolveLogicalIndexForVoiceNumeric())
+                        : getFocusedDataInput();
                 if (shouldBlockNumericFallbackForNextCommand(normalized, numeric)) {
                     moveFocusToNextInput();
                     return;
-                } else if (numeric != null && numericTarget != null) {
-                    int logicalForNumeric = resolveLogicalIndexForCimoVoiceNumeric();
-                    numericTarget.setText(formatByFieldIndex(numeric, logicalForNumeric));
-                    focusInputByIndex(logicalForNumeric);
+                }
+                if (numeric != null && shouldDiscardHallucinatedZeroVoice(cleanedText, numeric, logicalForNumeric)) {
+                    showVoiceStatusToast("未识别到稳定读数，请重试");
+                    return;
+                }
+                if (numeric != null && numericTarget != null) {
+                    String display = formatByFieldIndex(numeric, logicalForNumeric);
+                    if (shouldRejectVoiceZeroFormattedDisplay(display, cleanedText, logicalForNumeric)) {
+                        showVoiceStatusToast("未识别到稳定读数，请重试");
+                        return;
+                    }
+                    numericTarget.setText(display);
+                    if (BuildConfig.CIMO_DEVICE) {
+                        focusInputByIndex(logicalForNumeric);
+                    } else {
+                        numericTarget.requestFocus();
+                    }
                     showVoiceStatusToast("语音已写入当前项");
                     return;
                 }
             } else {
                 syncInputsFromMeasurementData();
-                refreshTableResultViews();
-                focusInputByIndex(this.currentInputIndex);
+                if (BuildConfig.CIMO_DEVICE) {
+                    focusInputByIndex(currentInputIndex);
+                }
                 showVoiceStatusToast("语音已录入当前项");
                 return;
             }
         }
-        boolean applied2 = isLikelyNextCommandIntent(normalized);
-        if (applied2) {
+
+        // 数据无法写入时，再处理设备/导航类指令
+        if (isLikelyNextCommandIntent(normalized)) {
             moveFocusToNextInput();
-        } else if (isLikelyPreviousCommandIntent(normalized)) {
-            moveFocusToPreviousInput();
-        } else {
-            showVoiceStatusToast("未识别到可写入数据，请先选中输入框或带项目名");
+            return;
         }
+        if (isLikelyPreviousCommandIntent(normalized)) {
+            moveFocusToPreviousInput();
+            return;
+        }
+
+        showVoiceStatusToast("未识别到可写入数据，请先选中输入框或带项目名");
     }
 
     private boolean applyAppearanceVoiceShortcut(String normalizedText) {
@@ -2072,21 +2512,23 @@ public class MainActivity extends AppCompatActivity {
         if (appearance == null) {
             return false;
         }
-        boolean likelyAppearanceCommand = normalizedText.contains("外观") || this.currentInputIndex == 17 || isAppearanceFieldFocused() || isPureAppearanceCommand(normalizedText);
+        boolean likelyAppearanceCommand = normalizedText.contains("外观")
+                || currentInputIndex == 17
+                || isAppearanceFieldFocused()
+                || isPureAppearanceCommand(normalizedText);
         if (!likelyAppearanceCommand) {
             return false;
         }
-        writeAppearanceByVoiceResult(appearance.booleanValue());
-        this.currentInputIndex = 17;
-        refreshTableResultViews();
+        writeAppearanceByVoiceResult(appearance);
+        currentInputIndex = 17;
         focusInputByIndex(17);
         showVoiceStatusToast("语音已录入外观项");
         return true;
     }
 
     private void writeAppearanceByVoiceResult(boolean appearance) {
-        this.measurementData.setAppearance(Boolean.valueOf(appearance));
-        setAppearanceUiSelection(Boolean.valueOf(appearance));
+        measurementData.setAppearance(appearance);
+        setAppearanceUiSelection(appearance);
         saveDraftInputs();
     }
 
@@ -2097,10 +2539,10 @@ public class MainActivity extends AppCompatActivity {
         if (normalizedText.matches(".*不(合|和|河)(格|隔).*")) {
             return false;
         }
-        if (!normalizedText.matches(".*(合|和|河)(格|隔).*")) {
-            return null;
+        if (normalizedText.matches(".*(合|和|河)(格|隔).*")) {
+            return true;
         }
-        return true;
+        return null;
     }
 
     private boolean isPureAppearanceCommand(String normalizedText) {
@@ -2112,14 +2554,38 @@ public class MainActivity extends AppCompatActivity {
 
     private String removeControlCommands(String text) {
         String normalized = normalizeSpeechText(text);
-        return normalized.replace("下一项", "").replace("下一向", "").replace("下一像", "").replace("下一项目", "").replace("下一个", "").replace("下个", "").replace("下项", "").replace("下一步", "").replace("下一页", "").replace("下1项", "").replace("下1步", "").replace("上一项", "").replace("上一步", "").replace("上一个", "").replace("上1项", "").replace("清空", "").replace("清除", "").replace("重置", "").replace("全部清空", "").replace("全部清除", "").replaceAll("下[一1]([项向像步页个]|项目)", "").replaceAll("上[一1]([项向像步页个]|项目)", "").trim();
+        normalized = normalized
+                .replace("下一项", "")
+                .replace("下一向", "")
+                .replace("下一像", "")
+                .replace("下一项目", "")
+                .replace("下一个", "")
+                .replace("下个", "")
+                .replace("下项", "")
+                .replace("下一步", "")
+                .replace("下一页", "")
+                .replace("下1项", "")
+                .replace("下1步", "")
+                .replace("上一项", "")
+                .replace("上一步", "")
+                .replace("上一个", "")
+                .replace("上1项", "")
+                .replace("清空", "")
+                .replace("清除", "")
+                .replace("重置", "")
+                .replace("全部清空", "")
+                .replace("全部清除", "");
+        // 兜底去除“下一X”误识别形态，避免进入数值写入流程
+        normalized = normalized.replaceAll("下[一1]([项向像步页个]|项目)", "");
+        normalized = normalized.replaceAll("上[一1]([项向像步页个]|项目)", "");
+        return normalized.trim();
     }
 
     private void moveFocusToNextInput() {
         if (getAllInputFields().length == 0) {
             return;
         }
-        int nextIndex = (this.currentInputIndex + 1) % 18;
+        int nextIndex = (currentInputIndex + 1) % LOGICAL_FIELD_COUNT;
         focusInputByIndex(nextIndex);
         showVoiceStatusToast("已切换到下一项");
     }
@@ -2128,18 +2594,160 @@ public class MainActivity extends AppCompatActivity {
         if (getAllInputFields().length == 0) {
             return;
         }
-        int previousIndex = ((this.currentInputIndex - 1) + 18) % 18;
+        int previousIndex = (currentInputIndex - 1 + LOGICAL_FIELD_COUNT) % LOGICAL_FIELD_COUNT;
         focusInputByIndex(previousIndex);
         showVoiceStatusToast("已切换到上一项");
     }
 
     private String extractFirstNumberToken(String text) {
-        String a = normalizeFullwidthNumberCharsToAscii(text);
-        String n = normalizeSpokenMinusForNumberParse(normalizeDecimalSeparators(a));
-        String normalized = normalizeChineseNumbers(n);
-        Matcher matcher = Pattern.compile("[-+]?\\d*\\.?\\d+").matcher(normalized);
-        if (matcher.find()) {
-            return matcher.group();
+        return extractFirstNumberToken(text, -1);
+    }
+
+    /**
+     * @param logicalFieldHint 逻辑项索引；未知或非测量项时用 -1。外圆/端面涂层、粗糙度、电容等小数项可合并 ASR 拆开的片段。
+     */
+    private String extractFirstNumberToken(String text, int logicalFieldHint) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        String normalized = normalizeSegmentForNumericParse(text);
+        Matcher matcher = Pattern.compile("[-+]?\\d+(?:\\.\\d+)?").matcher(normalized);
+        ArrayList<String> matches = new ArrayList<>(4);
+        while (matcher.find()) {
+            matches.add(matcher.group());
+        }
+        if (matches.isEmpty()) {
+            return null;
+        }
+        if (isVoiceDecimalMergeLogicalIndex(logicalFieldHint) && matches.size() >= 2) {
+            String merged = tryMergeSplitDecimalDigitGroups(matches, logicalFieldHint);
+            if (merged != null) {
+                return merged;
+            }
+            String best = pickPreferredAsciiTokenWhenDigitsSplit(matches);
+            if (best != null) {
+                return best;
+            }
+        }
+        if (matches.size() == 1) {
+            return matches.get(0);
+        }
+        // 口语前多余「零/〇」常被识别成与后面小数割裂的两段，避免把首段 0 当成最终读数
+        String first = matches.get(0);
+        if ("0".equals(first) || "-0".equals(first)) {
+            for (int i = 1; i < matches.size(); i++) {
+                String g = matches.get(i);
+                if (g.indexOf('.') >= 0) {
+                    return g;
+                }
+            }
+        }
+        return first;
+    }
+
+    /** 语音纯数字落入 coating / roughness / capacitance 时使用合并与择优逻辑（逻辑项 11～14、16）。 */
+    private static boolean isVoiceDecimalMergeLogicalIndex(int logicalFieldHint) {
+        return (logicalFieldHint >= 11 && logicalFieldHint <= 14) || logicalFieldHint == 16;
+    }
+
+    /**
+     * 合并失败后仍有多段阿拉伯数字时：优先含小数点的片段；否则取更长的一段（减轻只落到首整数的问题）。
+     */
+    private static String pickPreferredAsciiTokenWhenDigitsSplit(ArrayList<String> matches) {
+        ArrayList<String> candidates = new ArrayList<>(matches);
+        if (candidates.size() > 1) {
+            candidates.removeIf(g -> g.matches("^[-+]?0(?:\\.0+)?$"));
+        }
+        if (candidates.isEmpty()) {
+            candidates = matches;
+        }
+        String best = null;
+        int bestRank = -1;
+        for (String g : candidates) {
+            int rank = g.length();
+            int dot = g.indexOf('.');
+            if (dot >= 0) {
+                rank += 10000;
+                rank += (g.length() - dot - 1) * 120;
+            }
+            if (rank > bestRank) {
+                bestRank = rank;
+                best = g;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * ASR 易把「三点五」拆成「3」「5」、「零点三二八」拆成「0」「328」；用于涂层/粗糙度/电容小数项。
+     */
+    private static String tryMergeSplitDecimalDigitGroups(ArrayList<String> matches, int logicalFieldHint) {
+        if (!isVoiceDecimalMergeLogicalIndex(logicalFieldHint)) {
+            return null;
+        }
+        if (matches.size() == 2) {
+            String a = matches.get(0);
+            String b = matches.get(1);
+            if (a.contains(".") || b.contains(".")) {
+                return null;
+            }
+            // 三位小数项：零 + 三位尾数 → 0.328（端面涂层/粗糙度；外圆涂层两位小数但 ASR 亦常拆成 0+328）
+            if ("0".equals(a) && b.matches("\\d{3}") && isVoiceDecimalMergeLogicalIndex(logicalFieldHint)) {
+                return "0." + b;
+            }
+            // 12 + 345 → 12.345（尾段三位常被拆成独立整数）
+            if (a.matches("-?\\d{1,3}") && b.matches("\\d{3}")) {
+                try {
+                    boolean neg = a.startsWith("-");
+                    String core = neg ? a.substring(1) : a;
+                    int ip = Integer.parseInt(core);
+                    if (ip >= 0 && ip <= 999) {
+                        return (neg ? "-" : "") + core + "." + b;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            if (a.matches("-?\\d{1,2}") && b.matches("\\d{2}")) {
+                return a + "." + b;
+            }
+            // 一段小数：3 + 5 → 3.5（此前无法合并，界面常被格式成 3.00）
+            if (a.matches("-?\\d{1,2}") && b.matches("\\d")) {
+                try {
+                    int ip = Integer.parseInt(a.startsWith("-") ? a.substring(1) : a);
+                    int fd = Integer.parseInt(b);
+                    if (fd >= 0 && fd <= 9 && ip >= 0 && ip <= 99) {
+                        return a + "." + b;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        if (matches.size() == 3) {
+            String a = matches.get(0);
+            String b = matches.get(1);
+            String c = matches.get(2);
+            if (a.contains(".") || b.contains(".") || c.contains(".")) {
+                return null;
+            }
+            // 0 + 32 + 8 → 0.328（末位单独被拆出）
+            if ("0".equals(a) && b.matches("\\d{2}") && c.matches("\\d")) {
+                return "0." + b + c;
+            }
+            // 12 + 34 + 5 → 12.345
+            if (a.matches("-?\\d{1,3}") && b.matches("\\d{2}") && c.matches("\\d")) {
+                try {
+                    boolean neg = a.startsWith("-");
+                    String core = neg ? a.substring(1) : a;
+                    int ip = Integer.parseInt(core);
+                    if (ip >= 0 && ip <= 999) {
+                        return (neg ? "-" : "") + core + "." + b + c;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            if (a.matches("-?\\d{1,2}") && b.matches("\\d") && c.matches("\\d")) {
+                return a + "." + b + c;
+            }
         }
         return null;
     }
@@ -2148,6 +2756,8 @@ public class MainActivity extends AppCompatActivity {
         if (text == null || text.isEmpty()) {
             return "";
         }
+        // 「拾」未在下列正则集合中时「负拾」无法转成 -10。
+        text = text.replace('拾', '十');
         Matcher matcher = Pattern.compile("[零〇一二两三四五六七八九十百千万点]+").matcher(text);
         StringBuffer sb = new StringBuffer();
         while (matcher.find()) {
@@ -2176,10 +2786,7 @@ public class MainActivity extends AppCompatActivity {
             return intPart + "." + fracPart;
         }
         Long value = parseChineseInteger(token);
-        if (value == null) {
-            return null;
-        }
-        return String.valueOf(value);
+        return value == null ? null : String.valueOf(value);
     }
 
     private String parseChineseFraction(String token) {
@@ -2198,90 +2805,86 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private Long parseChineseInteger(String token) {
-        boolean hasUnit;
-        long section;
         if (token == null || token.isEmpty()) {
             return null;
         }
-        boolean hasUnit2 = false;
+        long total = 0L;
+        long section = 0L;
+        long number = 0L;
+        boolean hasUnit = false;
         boolean hasDigit = false;
-        long number = 0;
-        long section2 = 0;
-        long total = 0;
         for (int i = 0; i < token.length(); i++) {
             char c = token.charAt(i);
             int digit = chineseDigitValue(c);
             if (digit >= 0) {
                 number = digit;
                 hasDigit = true;
-            } else {
-                int unit = chineseUnitValue(c);
-                if (unit > 0) {
-                    if (unit == 10000) {
-                        hasUnit = true;
-                        total += ((long) unit) * (section2 + number);
-                        section = 0;
-                    } else {
-                        hasUnit = true;
-                        if (number == 0) {
-                            number = 1;
-                        }
-                        section = (((long) unit) * number) + section2;
-                    }
-                    number = 0;
-                    section2 = section;
-                    hasUnit2 = hasUnit;
-                } else {
-                    return null;
-                }
+                continue;
             }
-        }
-        if (!hasDigit && !hasUnit2) {
+            int unit = chineseUnitValue(c);
+            if (unit > 0) {
+                hasUnit = true;
+                if (unit == 10000) {
+                    section += number;
+                    total += section * unit;
+                    section = 0;
+                } else {
+                    if (number == 0) {
+                        number = 1;
+                    }
+                    section += number * unit;
+                }
+                number = 0;
+                continue;
+            }
             return null;
         }
-        if (!hasUnit2) {
+        if (!hasDigit && !hasUnit) {
+            return null;
+        }
+        if (!hasUnit) {
             StringBuilder direct = new StringBuilder();
-            for (int i2 = 0; i2 < token.length(); i2++) {
-                int d = chineseDigitValue(token.charAt(i2));
+            for (int i = 0; i < token.length(); i++) {
+                int d = chineseDigitValue(token.charAt(i));
                 if (d < 0) {
                     return null;
                 }
                 direct.append(d);
             }
             try {
-                return Long.valueOf(Long.parseLong(direct.toString()));
-            } catch (NumberFormatException e) {
+                return Long.parseLong(direct.toString());
+            } catch (NumberFormatException ignored) {
                 return null;
             }
         }
-        return Long.valueOf(total + section2 + number);
+        return total + section + number;
     }
 
     private int chineseDigitValue(char c) {
         switch (c) {
-            case 12295:
-            case 38646:
+            case '零':
+            case '〇':
                 return 0;
-            case 19968:
-            case 24186:
+            case '一':
+            case '幺':
                 return 1;
-            case 19971:
-                return 7;
-            case 19977:
-                return 3;
-            case 20004:
-            case 20108:
+            case '二':
+            case '两':
                 return 2;
-            case 20061:
-                return 9;
-            case 20116:
-                return 5;
-            case 20843:
-                return 8;
-            case 20845:
-                return 6;
-            case 22235:
+            case '三':
+                return 3;
+            case '四':
                 return 4;
+            case '五':
+                return 5;
+            case '六':
+                return 6;
+            case '七':
+                return 7;
+            case '八':
+                return 8;
+            case '九':
+                return 9;
             default:
                 return -1;
         }
@@ -2289,83 +2892,78 @@ public class MainActivity extends AppCompatActivity {
 
     private int chineseUnitValue(char c) {
         switch (c) {
-            case 19975:
-                return 10000;
-            case 21313:
+            case '十':
                 return 10;
-            case 21315:
-                return 1000;
-            case 30334:
+            case '百':
                 return 100;
+            case '千':
+                return 1000;
+            case '万':
+                return 10000;
             default:
                 return -1;
         }
     }
 
     private void setupCimoFormChunkPaging() {
-        setCimoChunkButtonsVisible(true);
-        if (this.btnFormChunkPrev != null) {
-            this.btnFormChunkPrev.setOnClickListener(new View.OnClickListener() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda9
-                @Override // android.view.View.OnClickListener
-                public final void onClick(View view) {
-                    MainActivity.this.lambda$setupCimoFormChunkPaging$3(view);
-                }
-            });
+        if (!BuildConfig.CIMO_DEVICE) {
+            setCimoChunkButtonsVisible(false);
+            updateCimoFormScrollEdgePadding();
+            return;
         }
-        this.cimoFormPageIndex = 0;
+        setCimoChunkButtonsVisible(true);
+        if (btnFormChunkPrev != null) {
+            btnFormChunkPrev.setOnClickListener(v -> cimoAdvanceFormChunkPage(-1));
+        }
+        if (exportButton != null) {
+            exportButton.setVisibility(View.GONE);
+        }
+        cimoFormPageIndex = 0;
         updateCimoFormScrollEdgePadding();
-        if (this.mainFormScrollView != null) {
-            this.mainFormScrollView.post(new Runnable() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda10
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.this.lambda$setupCimoFormChunkPaging$4();
-                }
+        if (mainFormScrollView != null) {
+            mainFormScrollView.post(() -> {
+                cimoApplyFormTableStretchLayout();
+                applyCimoFormPageVisibility();
             });
         } else {
             applyCimoFormPageVisibility();
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$setupCimoFormChunkPaging$3(View v) {
-        cimoAdvanceFormChunkPage(-1);
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$setupCimoFormChunkPaging$4() {
-        cimoApplyFormTableStretchLayout();
-        applyCimoFormPagingChrome();
-    }
-
+    /**
+     * CIMO：可滚动区 fillViewport 下让主表卡片占满视口，表体按行权重复用空白，使当前页可见行拉高不留底。
+     */
     private void cimoApplyFormTableStretchLayout() {
-        if (this.formMainCard == null || this.formTableBody == null) {
+        if (!BuildConfig.CIMO_DEVICE || formMainCard == null || formTableBody == null) {
             return;
         }
         View sc = findViewById(R.id.mainScrollFormContent);
         setMatchParentHeight(sc);
-        setMatchParentHeight(this.formMainPanel);
-        setLinearHeightWeight(this.formMainCard, 0, 1.0f);
-        ViewGroup cardInner = (ViewGroup) this.formTableBody.getParent();
+        setMatchParentHeight(formMainPanel);
+        setLinearHeightWeight(formMainCard, 0, 1f);
+        ViewGroup cardInner = (ViewGroup) formTableBody.getParent();
         setMatchParentHeight(cardInner);
-        setLinearHeightWeight(this.formTableBody, 0, 1.0f);
+        setLinearHeightWeight(formTableBody, 0, 1f);
     }
 
     private void cimoApplyStretchToVisibleDataRows() {
-        if (this.cimoFormPagedRowsHost == null) {
+        if (!BuildConfig.CIMO_DEVICE || formTableBody == null) {
             return;
         }
-        int cc = this.cimoFormPagedRowsHost.getChildCount();
-        for (int i = 0; i < cc; i++) {
-            View row = this.cimoFormPagedRowsHost.getChildAt(i);
-            if (!(row.getTag() instanceof Integer)) {
+        int n = countFormDataRows();
+        for (int r = 0; r < n; r++) {
+            View row = formDataRowView(r);
+            boolean vis = row.getVisibility() == View.VISIBLE;
+            ViewGroup.LayoutParams rlp0 = row.getLayoutParams();
+            if (!(rlp0 instanceof LinearLayout.LayoutParams)) {
                 continue;
             }
-            ViewGroup.LayoutParams rlp0 = row.getLayoutParams();
-            if (rlp0 instanceof LinearLayout.LayoutParams) {
-                LinearLayout.LayoutParams rlp = (LinearLayout.LayoutParams) rlp0;
+            LinearLayout.LayoutParams rlp = (LinearLayout.LayoutParams) rlp0;
+            if (vis) {
                 rlp.height = 0;
-                rlp.weight = 1.0f;
+                rlp.weight = 1f;
                 if (row instanceof LinearLayout) {
+                    // CIMO 分页仅显示少量行时，扩大中间数据列占比，减少空白观感。
                     LinearLayout rowLayout = (LinearLayout) row;
                     if (rowLayout.getChildCount() >= 3) {
                         View label = rowLayout.getChildAt(0);
@@ -2373,13 +2971,17 @@ public class MainActivity extends AppCompatActivity {
                         View result = rowLayout.getChildAt(2);
                         applyCimoColumnWeight(label, CIMO_COL_WEIGHT_LABEL);
                         applyCimoColumnWeight(data, CIMO_COL_WEIGHT_DATA);
-                        applyCimoColumnWeight(result, 0.75f);
+                        applyCimoColumnWeight(result, CIMO_COL_WEIGHT_RESULT);
+                        // 让输入区控件在行高内尽量铺开，避免下半区出现大片“空行感”。
                         cimoFillRowContentHeight(data);
                         cimoFillRowContentHeight(result);
                     }
                 }
-                row.setLayoutParams(rlp);
+            } else {
+                rlp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                rlp.weight = 0f;
             }
+            row.setLayoutParams(rlp);
         }
     }
 
@@ -2402,10 +3004,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         ViewGroup.LayoutParams lp = target.getLayoutParams();
-        if (lp.height == -1) {
+        if (lp.height == ViewGroup.LayoutParams.MATCH_PARENT) {
             return;
         }
-        lp.height = -1;
+        lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
         target.setLayoutParams(lp);
     }
 
@@ -2426,17 +3028,58 @@ public class MainActivity extends AppCompatActivity {
         target.setLayoutParams(lp);
     }
 
+    /**
+     * CIMO 表行纵向拉伸时，仅「多格数字」行（外径四格、高度两格）内多个 {@link EditText} 共高；
+     * 椭圆度等单行 {@link EditText} 若也 {@code MATCH_PARENT} 会占满半屏，形成多余的大块输入区。
+     * 项目/结果列 {@link TextView} 保持 {@code WRAP_CONTENT}，避免是否合格列被拉成空带。
+     */
     private static void cimoFillRowContentHeight(View container) {
         if (container == null) {
             return;
         }
-        if ((container instanceof EditText) || (container instanceof RadioGroup) || (container instanceof TextView)) {
+        if (container instanceof EditText) {
             ViewGroup.LayoutParams lp0 = container.getLayoutParams();
             if (!(lp0 instanceof LinearLayout.LayoutParams)) {
                 return;
             }
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lp0;
-            lp.height = -1;
+            int h = ViewGroup.LayoutParams.WRAP_CONTENT;
+            ViewParent vp = container.getParent();
+            if (vp instanceof LinearLayout) {
+                LinearLayout rowOrGrid = (LinearLayout) vp;
+                if (rowOrGrid.getOrientation() == LinearLayout.HORIZONTAL) {
+                    int editChildren = 0;
+                    for (int i = 0; i < rowOrGrid.getChildCount(); i++) {
+                        if (rowOrGrid.getChildAt(i) instanceof EditText) {
+                            editChildren++;
+                        }
+                    }
+                    if (editChildren >= 2) {
+                        h = ViewGroup.LayoutParams.MATCH_PARENT;
+                    }
+                }
+            }
+            lp.height = h;
+            container.setLayoutParams(lp);
+            return;
+        }
+        if (container instanceof RadioGroup) {
+            ViewGroup.LayoutParams lp0 = container.getLayoutParams();
+            if (!(lp0 instanceof LinearLayout.LayoutParams)) {
+                return;
+            }
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lp0;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            container.setLayoutParams(lp);
+            return;
+        }
+        if (container instanceof TextView) {
+            ViewGroup.LayoutParams lp0 = container.getLayoutParams();
+            if (!(lp0 instanceof LinearLayout.LayoutParams)) {
+                return;
+            }
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lp0;
+            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             container.setLayoutParams(lp);
             return;
         }
@@ -2449,39 +3092,39 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** 与左右贴边分页条同宽，避免表格内容滚到按钮下方；非 CIMO 时水平内边距为 0。 */
     private void updateCimoFormScrollEdgePadding() {
-        if (this.mainFormScrollView == null) {
+        if (mainFormScrollView == null) {
             return;
         }
         int side = 0;
-        if (this.btnFormChunkPrev != null && this.btnFormChunkPrev.getVisibility() == 0) {
+        if (BuildConfig.CIMO_DEVICE && btnFormChunkPrev != null
+                && btnFormChunkPrev.getVisibility() == View.VISIBLE) {
             side = (int) getResources().getDimension(R.dimen.form_side_nav_width);
         }
-        this.mainFormScrollView.setPaddingRelative(side, this.mainFormScrollView.getPaddingTop(), side, this.mainFormScrollView.getPaddingBottom());
+        mainFormScrollView.setPaddingRelative(side, mainFormScrollView.getPaddingTop(), side,
+                mainFormScrollView.getPaddingBottom());
     }
 
+    /**
+     * CIMO 右侧竖条：非末页为「下一页」；末页（电容+外观同页）改为「导出数据」，与底部大按钮同逻辑。
+     */
     private void applyCimoFormSideNextButtonState(int maxPage) {
-        if (this.btnFormChunkNext == null) {
+        if (btnFormChunkNext == null) {
             return;
         }
-        final boolean onLastPage = this.cimoFormPageIndex >= maxPage;
-        if (this.btnFormChunkNext instanceof TextView) {
-            ((TextView) this.btnFormChunkNext).setText(getString(onLastPage ? R.string.form_chunk_export_vertical : R.string.form_chunk_next_vertical));
+        boolean onLastPage = cimoFormPageIndex >= maxPage;
+        if (btnFormChunkNext instanceof TextView) {
+            ((TextView) btnFormChunkNext).setText(onLastPage
+                    ? getString(R.string.form_chunk_export_vertical)
+                    : getString(R.string.form_chunk_next_vertical));
         }
-        this.btnFormChunkNext.setEnabled(true);
-        this.btnFormChunkNext.setAlpha(1.0f);
-        this.btnFormChunkNext.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (onLastPage) {
-                    MainActivity.this.exportToFile();
-                } else {
-                    MainActivity.this.cimoAdvanceFormChunkPage(1);
-                }
-            }
-        });
+        btnFormChunkNext.setEnabled(true);
+        btnFormChunkNext.setOnClickListener(
+                onLastPage ? v -> exportToFile() : v -> cimoAdvanceFormChunkPage(1));
     }
 
+    /** 表体第 N 个数据行对应的第一个逻辑字段下标（与 {@link #formTableRowIndexForLogicalField} 一致）。 */
     private static int cimoFirstLogicalIndexForDataRow(int dataRowIndex) {
         switch (dataRowIndex) {
             case 0:
@@ -2515,85 +3158,91 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 翻到上一/下一页后，将 {@link #currentInputIndex} 同步到当前页首项并聚焦，
+     * 否则 {@link #focusInputByIndex(int)} 会按旧逻辑项把 {@link #cimoFormPageIndex} 拽回上一页（闪屏）。
+     */
     private void cimoFocusFirstFieldOnCurrentPage() {
-        if (this.formTableBody == null || this.cimoFormPageIndex < 0 || this.cimoFormPageIndex >= CIMO_FORM_PAGE_ROWS.length) {
+        if (!BuildConfig.CIMO_DEVICE || formTableBody == null) {
             return;
         }
-        int firstDataRow = CIMO_FORM_PAGE_ROWS[this.cimoFormPageIndex][0];
+        if (cimoFormPageIndex < 0 || cimoFormPageIndex >= CIMO_FORM_PAGE_ROWS.length) {
+            return;
+        }
+        int firstDataRow = CIMO_FORM_PAGE_ROWS[cimoFormPageIndex][0];
         int logical = cimoFirstLogicalIndexForDataRow(firstDataRow);
         focusInputByIndex(logical);
     }
 
     private boolean cimoVoiceRequestsFormPageNext(String normalized) {
-        return "下页".equals(normalized) || normalized.contains("下一页") || normalized.contains("后一页") || normalized.contains("下一组") || normalized.contains("后一组");
+        return "下页".equals(normalized) || normalized.contains("下一页") || normalized.contains("后一页")
+                || normalized.contains("下一组") || normalized.contains("后一组");
     }
 
     private boolean cimoVoiceRequestsFormPagePrev(String normalized) {
-        return "上页".equals(normalized) || normalized.contains("上一页") || normalized.contains("前一页") || normalized.contains("上一组") || normalized.contains("前一组");
+        return "上页".equals(normalized) || normalized.contains("上一页") || normalized.contains("前一页")
+                || normalized.contains("上一组") || normalized.contains("前一组");
     }
 
     private void cimoAdvanceFormChunkPage(int delta) {
-        int maxPage = cimoEffectiveLastPageIndex();
+        if (!BuildConfig.CIMO_DEVICE) {
+            return;
+        }
+        int maxPage = cimoFormLastPageIndex();
         long now = System.currentTimeMillis();
         if (delta > 0) {
-            if (this.cimoFormPageIndex >= maxPage || now - this.lastCimoFormChunkNextMs < CIMO_FORM_CHUNK_STEP_DEBOUNCE_MS) {
+            if (cimoFormPageIndex >= maxPage) {
                 return;
             }
-            this.cimoFormPageIndex++;
-            this.lastCimoFormChunkNextMs = now;
+            if (now - lastCimoFormChunkNextMs < CIMO_FORM_CHUNK_STEP_DEBOUNCE_MS) {
+                return;
+            }
+            cimoFormPageIndex++;
+            lastCimoFormChunkNextMs = now;
+        } else if (delta < 0) {
+            if (cimoFormPageIndex <= 0) {
+                return;
+            }
+            if (now - lastCimoFormChunkPrevMs < CIMO_FORM_CHUNK_STEP_DEBOUNCE_MS) {
+                return;
+            }
+            cimoFormPageIndex--;
+            lastCimoFormChunkPrevMs = now;
         } else {
-            if (delta >= 0 || this.cimoFormPageIndex <= 0 || now - this.lastCimoFormChunkPrevMs < CIMO_FORM_CHUNK_STEP_DEBOUNCE_MS) {
-                return;
-            }
-            this.cimoFormPageIndex--;
-            this.lastCimoFormChunkPrevMs = now;
+            return;
         }
         applyCimoFormPageVisibility();
         cimoFocusFirstFieldOnCurrentPage();
     }
 
+    /**
+     * 与 {@code activity_main.xml} 中 {@code formTableBody} 子节点顺序一致：
+     * 0 = 表头（{@code include_form_table_header} 整块），之后为 (数据行, 行下分隔) 成对重复。
+     */
     private int countFormDataRows() {
-        return CIMO_FORM_DATA_ROW_COUNT;
+        if (formTableBody == null) {
+            return 0;
+        }
+        int c = formTableBody.getChildCount();
+        if (c < 3) {
+            return 0;
+        }
+        return (c - 1) / 2;
     }
 
     private View formDataRowView(int rowIndex) {
-        if (this.cimoFormPagedRowsHost == null) {
-            return null;
-        }
-        int cc = this.cimoFormPagedRowsHost.getChildCount();
-        for (int i = 0; i < cc; i++) {
-            View c = this.cimoFormPagedRowsHost.getChildAt(i);
-            if ((c.getTag() instanceof Integer) && ((Integer) c.getTag()).intValue() == rowIndex) {
-                return c;
-            }
-        }
-        return null;
+        return formTableBody.getChildAt(1 + rowIndex * 2);
     }
 
     private View dividerAfterFormRow(int rowIndex) {
-        if (this.cimoFormPagedRowsHost == null) {
-            return null;
-        }
-        View row = formDataRowView(rowIndex);
-        if (row == null) {
-            return null;
-        }
-        int idx = this.cimoFormPagedRowsHost.indexOfChild(row);
-        if (idx < 0 || idx + 1 >= this.cimoFormPagedRowsHost.getChildCount()) {
-            return null;
-        }
-        View next = this.cimoFormPagedRowsHost.getChildAt(idx + 1);
-        return CIMO_DIVIDER_TAG.equals(next.getTag()) ? next : null;
+        return formTableBody.getChildAt(2 + rowIndex * 2);
     }
 
-    private int cimoEffectiveLastPageIndex() {
-        int n = countFormDataRows();
-        if (n <= 0) {
-            return 0;
-        }
-        return cimoFormPageForDataRow(n - 1);
+    private static int cimoFormLastPageIndex() {
+        return CIMO_FORM_PAGE_ROWS.length - 1;
     }
 
+    /** 数据行下标（0..）落在哪一页；无匹配返回 0。 */
     private static int cimoFormPageForDataRow(int dataRowIndex) {
         for (int p = 0; p < CIMO_FORM_PAGE_ROWS.length; p++) {
             int a = CIMO_FORM_PAGE_ROWS[p][0];
@@ -2607,132 +3256,118 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean isFormTableRowVisibleOnCurrentPage(int rowIndex) {
         int n = countFormDataRows();
-        if (n <= 0 || rowIndex < 0 || rowIndex >= n || this.cimoFormPageIndex < 0 || this.cimoFormPageIndex >= CIMO_FORM_PAGE_ROWS.length) {
+        if (n <= 0 || rowIndex < 0 || rowIndex >= n) {
             return false;
         }
-        int a = CIMO_FORM_PAGE_ROWS[this.cimoFormPageIndex][0];
-        int b = CIMO_FORM_PAGE_ROWS[this.cimoFormPageIndex][1];
+        if (cimoFormPageIndex < 0 || cimoFormPageIndex >= CIMO_FORM_PAGE_ROWS.length) {
+            return false;
+        }
+        int a = CIMO_FORM_PAGE_ROWS[cimoFormPageIndex][0];
+        int b = CIMO_FORM_PAGE_ROWS[cimoFormPageIndex][1];
         return rowIndex == a || (b >= 0 && b < n && rowIndex == b);
     }
 
     private void setAllFormRowsVisible(int rowCount) {
         for (int r = 0; r < rowCount; r++) {
-            View dataRow = formDataRowView(r);
-            if (dataRow != null) {
-                dataRow.setVisibility(0);
-            }
-            View div = dividerAfterFormRow(r);
-            if (div != null) {
-                div.setVisibility(0);
-            }
+            formDataRowView(r).setVisibility(View.VISIBLE);
+            dividerAfterFormRow(r).setVisibility(View.VISIBLE);
         }
     }
 
     private void setCimoChunkButtonsVisible(boolean visible) {
-        int v = visible ? 0 : 8;
-        if (this.btnFormChunkPrev != null) {
-            this.btnFormChunkPrev.setVisibility(v);
+        int v = visible ? View.VISIBLE : View.GONE;
+        if (btnFormChunkPrev != null) {
+            btnFormChunkPrev.setVisibility(v);
         }
-        if (this.btnFormChunkNext != null) {
-            this.btnFormChunkNext.setVisibility(v);
+        if (btnFormChunkNext != null) {
+            btnFormChunkNext.setVisibility(v);
         }
     }
 
     private void applyCimoFormPageVisibility() {
-        if (this.formTableBody == null) {
+        if (formTableBody == null) {
             return;
         }
-        if (this.cimoFormPageIndex < 0) {
-            this.cimoFormPageIndex = 0;
+        int n = countFormDataRows();
+        if (n <= 0) {
+            return;
         }
-        int maxPage = cimoEffectiveLastPageIndex();
-        if (this.cimoFormPageIndex > maxPage) {
-            this.cimoFormPageIndex = maxPage;
+        if (!BuildConfig.CIMO_DEVICE) {
+            setAllFormRowsVisible(n);
+            if (formAppearanceSection != null) {
+                formAppearanceSection.setVisibility(View.VISIBLE);
+            }
+            updateCurrentInputRowHighlight();
+            return;
         }
-        rebuildCimoFormPagedSurface();
-        applyCimoFormPagingChrome();
-    }
-
-    private void applyCimoFormPagingChrome() {
-        int maxPage = cimoEffectiveLastPageIndex();
-        boolean divVis;
-        if (this.btnFormChunkPrev != null) {
-            boolean canPrev = this.cimoFormPageIndex > 0;
-            this.btnFormChunkPrev.setEnabled(canPrev);
-            this.btnFormChunkPrev.setAlpha(canPrev ? 1.0f : 0.38f);
+        if (cimoFormPageIndex < 0) {
+            cimoFormPageIndex = 0;
+        }
+        if (cimoFormPageIndex >= CIMO_FORM_PAGE_ROWS.length) {
+            cimoFormPageIndex = cimoFormLastPageIndex();
+        }
+        for (int r = 0; r < n; r++) {
+            boolean rowVis = isFormTableRowVisibleOnCurrentPage(r);
+            formDataRowView(r).setVisibility(rowVis ? View.VISIBLE : View.GONE);
+            boolean divVis;
+            if (r < n - 1) {
+                divVis = isFormTableRowVisibleOnCurrentPage(r) || isFormTableRowVisibleOnCurrentPage(r + 1);
+            } else {
+                divVis = isFormTableRowVisibleOnCurrentPage(r);
+            }
+            dividerAfterFormRow(r).setVisibility(divVis ? View.VISIBLE : View.GONE);
+        }
+        int maxPage = cimoFormLastPageIndex();
+        if (btnFormChunkPrev != null) {
+            btnFormChunkPrev.setEnabled(cimoFormPageIndex > 0);
         }
         applyCimoFormSideNextButtonState(maxPage);
-        if (this.formAppearanceSection != null) {
-            divVis = this.cimoFormPageIndex >= maxPage;
-            if (!divVis && isAppearanceInputFocusedOrSelected() && this.radioAppearancePass != null) {
-                this.radioAppearancePass.clearFocus();
+        if (formAppearanceSection != null) {
+            boolean showAppearance = cimoFormPageIndex >= maxPage;
+            if (!showAppearance && isAppearanceInputFocusedOrSelected() && radioAppearancePass != null) {
+                radioAppearancePass.clearFocus();
             }
-            this.formAppearanceSection.setVisibility(divVis ? 0 : 8);
+            formAppearanceSection.setVisibility(showAppearance ? View.VISIBLE : View.GONE);
         }
         cimoApplyStretchToVisibleDataRows();
         updateCurrentInputRowHighlight();
     }
 
+    /** 表内数据行与外观行：当前逻辑项对应行浅蓝底，不改变布局尺寸。 */
     private void clearAllFormRowHighlights() {
-        if (this.formTableBody == null) {
+        if (formTableBody == null) {
             return;
         }
         int n = countFormDataRows();
         for (int r = 0; r < n; r++) {
-            View dr = formDataRowView(r);
-            if (dr != null) {
-                dr.setBackgroundColor(0);
-            }
+            formDataRowView(r).setBackgroundColor(Color.TRANSPARENT);
         }
-        if (this.formAppearanceDataRow != null) {
-            this.formAppearanceDataRow.setBackgroundColor(0);
+        if (formAppearanceDataRow != null) {
+            formAppearanceDataRow.setBackgroundColor(Color.TRANSPARENT);
         }
     }
 
-    private void resetAllInputOptionHighlights() {
-        EditText[] fields = getAllInputFields();
-        for (EditText et : fields) {
-            if (et != null) {
-                et.setBackgroundResource(R.drawable.bg_edit_field);
-            }
-        }
-        if (this.insulationRadioGroup != null) {
-            this.insulationRadioGroup.setBackgroundResource(0);
-        }
-        if (this.appearanceRadioGroup != null) {
-            this.appearanceRadioGroup.setBackgroundResource(0);
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void updateCurrentInputRowHighlight() {
-        if (this.formTableBody == null) {
+    private void updateCurrentInputRowHighlight() {
+        if (formTableBody == null) {
             return;
         }
         clearAllFormRowHighlights();
-        resetAllInputOptionHighlights();
-        int activeOptionBg = R.drawable.bg_input_option_active;
-        if (this.currentInputIndex == 17) {
-            if (this.formAppearanceSection != null && this.formAppearanceSection.getVisibility() == 0 && this.appearanceRadioGroup != null) {
-                this.appearanceRadioGroup.setBackgroundResource(activeOptionBg);
-                return;
+        int highlightColor = ContextCompat.getColor(this, R.color.form_row_highlight);
+        if (currentInputIndex == 17) {
+            if (formAppearanceDataRow != null
+                    && formAppearanceDataRow.getVisibility() == View.VISIBLE) {
+                formAppearanceDataRow.setBackgroundColor(highlightColor);
             }
             return;
         }
-        if (this.currentInputIndex == 15) {
-            if (this.insulationRadioGroup != null) {
-                this.insulationRadioGroup.setBackgroundResource(activeOptionBg);
-                return;
-            }
+        int row = formTableRowIndexForLogicalField(currentInputIndex);
+        int n = countFormDataRows();
+        if (row < 0 || row >= n) {
             return;
         }
-        int arrayIndex = mapLogicalToArrayIndex(this.currentInputIndex);
-        if (arrayIndex < 0) {
-            return;
-        }
-        EditText[] fields = getAllInputFields();
-        if (arrayIndex < fields.length && fields[arrayIndex] != null) {
-            fields[arrayIndex].setBackgroundResource(activeOptionBg);
+        View rowView = formDataRowView(row);
+        if (rowView.getVisibility() == View.VISIBLE) {
+            rowView.setBackgroundColor(highlightColor);
         }
     }
 
@@ -2773,26 +3408,32 @@ public class MainActivity extends AppCompatActivity {
         if (logicalIndex == 15) {
             return 11;
         }
+        if (logicalIndex == 16) {
+            return 12;
+        }
+        // 外观行已移出 formTableBody，分页上视为与「电容」同页（末页）
         return 12;
     }
 
     private void ensureCimoFormPageShowsLogicalField(int logicalIndex) {
-        if (this.formTableBody == null) {
+        if (!BuildConfig.CIMO_DEVICE || formTableBody == null) {
             return;
         }
         int row = formTableRowIndexForLogicalField(logicalIndex);
-        int targetPage = Math.min(cimoFormPageForDataRow(row), cimoEffectiveLastPageIndex());
-        if (targetPage == this.cimoFormPageIndex) {
-            return;
-        }
-        this.cimoFormPageIndex = targetPage;
+        cimoFormPageIndex = Math.min(cimoFormPageForDataRow(row), cimoFormLastPageIndex());
         applyCimoFormPageVisibility();
     }
 
     private EditText getFocusedDataInput() {
-        int arrayIndex;
+        // 当前录入项为绝缘/外观单选时，禁止数字语音写入任意测量 EditText（避免串扰）
+        if (currentInputIndex == 15 || currentInputIndex == 17) {
+            return null;
+        }
         View current = getCurrentFocus();
-        if (isInsulationInputFocusedOrSelected() || isAppearanceInputFocusedOrSelected()) {
+        if (isInsulationInputFocusedOrSelected()) {
+            return null;
+        }
+        if (isAppearanceInputFocusedOrSelected()) {
             return null;
         }
         if (current instanceof EditText) {
@@ -2804,15 +3445,29 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         EditText[] fields = getAllInputFields();
-        if (fields.length != 0 && (arrayIndex = mapLogicalToArrayIndex(this.currentInputIndex)) >= 0) {
-            return fields[arrayIndex];
+        if (fields.length == 0) {
+            return null;
         }
-        return null;
+        int arrayIndex = mapLogicalToArrayIndex(currentInputIndex);
+        if (arrayIndex < 0) {
+            return null;
+        }
+        return fields[arrayIndex];
     }
 
+    /**
+     * 仅当焦点真实落在表内 {@link EditText} 上时返回，用于 CIMO 等场景下「数字 = 数据」的判定，
+     * 避免与设备按序号的弱焦点/跳转行为混淆。
+     */
     private EditText getStrictlyFocusedMeasurementEditText() {
         View current = getCurrentFocus();
-        if (!isInsulationInputFocusedOrSelected() && !isAppearanceInputFocusedOrSelected() && (current instanceof EditText)) {
+        if (isInsulationInputFocusedOrSelected()) {
+            return null;
+        }
+        if (isAppearanceInputFocusedOrSelected()) {
+            return null;
+        }
+        if (current instanceof EditText) {
             EditText focused = (EditText) current;
             for (EditText input : getAllInputFields()) {
                 if (input == focused) {
@@ -2823,9 +3478,19 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
+    /**
+     * 按「当前逻辑项」{@link #currentInputIndex} 取对应 {@link EditText}，避免分页/隐藏格上焦点仍停在外径旧格时，
+     * 语音纯数字误写入已填外径的问题。逻辑 15（绝缘）无 {@link EditText}，返回 null。
+     */
     private EditText getMeasurementEditTextForLogicalIndex(int logicalIndex) {
-        int arrayIndex;
-        if (logicalIndex == 15 || logicalIndex == 17 || (arrayIndex = mapLogicalToArrayIndex(logicalIndex)) < 0) {
+        if (logicalIndex == 15) {
+            return null;
+        }
+        if (logicalIndex == 17) {
+            return null;
+        }
+        int arrayIndex = mapLogicalToArrayIndex(logicalIndex);
+        if (arrayIndex < 0) {
             return null;
         }
         EditText[] fields = getAllInputFields();
@@ -2835,20 +3500,39 @@ public class MainActivity extends AppCompatActivity {
         return fields[arrayIndex];
     }
 
-    private void attachCimoHideDigitsFromAccessibilityTree(EditText field, final int arrayIndex) {
-        field.setAccessibilityDelegate(new View.AccessibilityDelegate() { // from class: com.example.voicerecorder.MainActivity.12
-            @Override // android.view.View.AccessibilityDelegate
+    /**
+     * CIMO / RealWear 等「看见即说」会按无障碍树里 {@link EditText} 的文本注册数字语音命令，
+     * 导致说「5」时跳到已显示 5 的外径格。将节点文本与描述与格内数值脱钩，保留界面显示不变。
+     */
+    private void attachCimoHideDigitsFromAccessibilityTree(final EditText field, final int arrayIndex) {
+        field.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
             public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 CharSequence hint = ((EditText) host).getHint();
                 info.setText(hint != null ? hint : "");
-                info.setContentDescription(MainActivity.cimoFieldAccessibilityNameByArrayIndex(arrayIndex));
+                info.setContentDescription(cimoFieldAccessibilityNameByArrayIndex(arrayIndex));
             }
         });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public static String cimoFieldAccessibilityNameByArrayIndex(int arrayIndex) {
+    /**
+     * CIMO 眼镜「看见即说」依赖无障碍节点的可读名称；与界面上的 {@code &gt;1}{@code =1}{@code &lt;1} 并存，
+     * 便于设备语音按钮与应用内离线绝缘解析可同时使用。
+     */
+    private void attachCimoInsulationRadiosDeviceVoiceLabels() {
+        if (radioInsulationGt != null) {
+            radioInsulationGt.setContentDescription("绝缘性能大于一");
+        }
+        if (radioInsulationEq != null) {
+            radioInsulationEq.setContentDescription("绝缘性能等于一");
+        }
+        if (radioInsulationLt != null) {
+            radioInsulationLt.setContentDescription("绝缘性能小于一");
+        }
+    }
+
+    private static String cimoFieldAccessibilityNameByArrayIndex(int arrayIndex) {
         switch (arrayIndex) {
             case 0:
                 return "外径测点一";
@@ -2887,8 +3571,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean isMeasurementDataEditText(EditText candidate) {
+    private boolean isMeasurementDataEditText(EditText candidate) {
         if (candidate == null) {
             return false;
         }
@@ -2900,34 +3583,49 @@ public class MainActivity extends AppCompatActivity {
         return false;
     }
 
-    @Override // androidx.appcompat.app.AppCompatActivity, androidx.core.app.ComponentActivity, android.app.Activity, android.view.Window.Callback
+    /**
+     * CIMO：在系统/设备全局数字快捷键之前，将可识别为测量数据的字符优先写入表内输入框（数据优先于行号/备注跳转）。
+     * 结合 {@link #cimoDataFieldKeyListener}、最后触摸框与 {@link KeyEvent#getNumber()} / {@link KeyEvent#getDisplayLabel()}，覆盖非标准键码。
+     */
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (tryCimoPreemptNumericKeyForFocusedField(event)) {
+        if (BuildConfig.CIMO_DEVICE && tryCimoPreemptNumericKeyForFocusedField(event)) {
             return true;
         }
         return super.dispatchKeyEvent(event);
     }
 
     private boolean tryCimoPreemptNumericKeyForFocusedField(KeyEvent event) {
-        EditText et;
-        String preview;
-        if (event.getAction() != 0 || (et = cimoTargetEditTextForDataKey()) == null || (preview = cimoExtractDataEntryStringFromKeyEvent(event)) == null || preview.isEmpty()) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN) {
             return false;
         }
-        if (getStrictlyFocusedMeasurementEditText() == null && this.cimoLastTouchedDataField == et) {
+        EditText et = cimoTargetEditTextForDataKey();
+        if (et == null) {
+            return false;
+        }
+        String preview = cimoExtractDataEntryStringFromKeyEvent(event);
+        if (preview == null || preview.isEmpty()) {
+            return false;
+        }
+        if (getStrictlyFocusedMeasurementEditText() == null && cimoLastTouchedDataField == et) {
             et.requestFocus();
         }
         return cimoConsumeKeyEventAsDataEntry(et, event);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean cimoConsumeKeyEventAsDataEntry(EditText et, KeyEvent event) {
-        String s;
-        if (event.getAction() != 0 || (s = cimoExtractDataEntryStringFromKeyEvent(event)) == null || s.isEmpty()) {
+    /**
+     * 数字/小数点等用于测量录入的按键由本方法消费，避免再向上交给设备「第 N 项」一类全局处理。
+     */
+    private boolean cimoConsumeKeyEventAsDataEntry(EditText et, KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN) {
             return false;
         }
-        insertTextAtEditTextSelection(et, s);
-        return true;
+        String s = cimoExtractDataEntryStringFromKeyEvent(event);
+        if (s != null && !s.isEmpty()) {
+            insertTextAtEditTextSelection(et, s);
+            return true;
+        }
+        return false;
     }
 
     private EditText cimoTargetEditTextForDataKey() {
@@ -2935,18 +3633,17 @@ public class MainActivity extends AppCompatActivity {
         if (strict != null) {
             return strict;
         }
-        if (this.cimoLastTouchedDataField != null) {
-            long age = System.currentTimeMillis() - this.cimoLastDataFieldTouchTimeMs;
-            if (age >= 0 && age < CIMO_VOICE_TOUCH_TARGET_MS) {
-                return this.cimoLastTouchedDataField;
+        if (cimoLastTouchedDataField != null) {
+            long age = System.currentTimeMillis() - cimoLastDataFieldTouchTimeMs;
+            if (age >= 0L && age < 800L) {
+                return cimoLastTouchedDataField;
             }
-            return null;
         }
         return null;
     }
 
     private String cimoExtractDataEntryStringFromKeyEvent(KeyEvent event) {
-        if (event.getAction() != 0) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN) {
             return null;
         }
         int meta = event.getMetaState();
@@ -2961,16 +3658,16 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         int code = event.getKeyCode();
-        if (code >= 7 && code <= 16) {
-            return String.valueOf(code - 7);
+        if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) {
+            return String.valueOf(code - KeyEvent.KEYCODE_0);
         }
-        if (code >= 144 && code <= 153) {
-            return String.valueOf(code - 144);
+        if (code >= KeyEvent.KEYCODE_NUMPAD_0 && code <= KeyEvent.KEYCODE_NUMPAD_9) {
+            return String.valueOf(code - KeyEvent.KEYCODE_NUMPAD_0);
         }
-        if (code == 56 || code == 158) {
+        if (code == KeyEvent.KEYCODE_PERIOD || code == KeyEvent.KEYCODE_NUMPAD_DOT) {
             return ".";
         }
-        if (code == 69 || code == 156) {
+        if (code == KeyEvent.KEYCODE_MINUS || code == KeyEvent.KEYCODE_NUMPAD_SUBTRACT) {
             return "-";
         }
         char kn = event.getNumber();
@@ -2978,10 +3675,10 @@ public class MainActivity extends AppCompatActivity {
             return kn == ',' ? "." : String.valueOf(kn);
         }
         char kd = event.getDisplayLabel();
-        if (kd == 0 || !isReasonableDataEntryChar(kd)) {
-            return null;
+        if (kd != 0 && isReasonableDataEntryChar(kd)) {
+            return kd == ',' ? "." : String.valueOf(kd);
         }
-        return kd == ',' ? "." : String.valueOf(kd);
+        return null;
     }
 
     private static boolean isReasonableDataEntryChar(char ch) {
@@ -2989,35 +3686,78 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static void insertTextAtEditTextSelection(EditText et, String s) {
-        Editable ed;
-        if (s == null || s.isEmpty() || et == null || (ed = et.getText()) == null) {
+        if (s == null || s.isEmpty() || et == null) {
+            return;
+        }
+        Editable ed = et.getText();
+        if (ed == null) {
             return;
         }
         int n = ed.length();
         int st = et.getSelectionStart();
         int en = et.getSelectionEnd();
-        if (st < 0) {
-            st = 0;
-        }
-        if (en < 0) {
-            en = 0;
-        }
-        int st2 = Math.min(st, n);
-        int en2 = Math.min(en, n);
-        int a = Math.min(st2, en2);
-        int b = Math.max(st2, en2);
+        if (st < 0) st = 0;
+        if (en < 0) en = 0;
+        st = Math.min(st, n);
+        en = Math.min(en, n);
+        int a = Math.min(st, en);
+        int b = Math.max(st, en);
         ed.replace(a, b, s);
     }
 
-    private boolean tryCimoVoiceNumericDataFirst(String normalized) {
-        String cleaned;
-        String numeric;
-        int logical;
-        EditText target;
-        if (normalized == null || isExplicitCimoLineJumpIntent(normalized) || containsMeasurementFieldKeywordForCimoPriority(normalized) || (cleaned = removeControlCommands(normalized)) == null || cleaned.isEmpty() || (numeric = extractFirstNumberToken(cleaned)) == null || shouldBlockNumericFallbackForNextCommand(normalized, numeric) || (target = getMeasurementEditTextForLogicalIndex((logical = resolveLogicalIndexForCimoVoiceNumeric()))) == null) {
+    /**
+     * 仅含读数、无测量项目关键词时抢先写入（含负数口语）；用于「直接说负五 / -10」不写项目名也能落到当前项。
+     * CIMO 上亦避免分页后焦点滞留在旧格导致误写。
+     */
+    private boolean tryVoiceNumericDataFirst(String normalized) {
+        if (normalized == null) {
             return false;
         }
-        target.setText(formatByFieldIndex(numeric, logical));
+        if (isExplicitCimoLineJumpIntent(normalized)) {
+            return false;
+        }
+        String cleaned = removeControlCommands(normalized);
+        if (cleaned == null || cleaned.isEmpty()) {
+            return false;
+        }
+        // 绝缘行优先走三档映射，勿把「大于1」解析成纯数字 1 写入残留焦点的粗糙度格
+        if (currentInputIndex == 15 || isInsulationInputFocusedOrSelected()) {
+            if (applyInsulationDiscretePickIfParsed(cleaned)) {
+                return true;
+            }
+            if (matchesInsulationDiscreteTierPhrase(cleaned)) {
+                showVoiceStatusToast("请说明：大于1、等于1或小于1");
+                return true;
+            }
+            return false;
+        }
+        if (containsMeasurementFieldKeywordForCimoPriority(normalized)) {
+            return false;
+        }
+        if (applyInsulationDiscretePickIfParsed(cleaned)) {
+            return true;
+        }
+        int logical = resolveLogicalIndexForVoiceNumeric();
+        String numeric = extractFirstNumberToken(cleaned, logical);
+        numeric = sanitizeUnsignedNumericTokenForVoice(numeric, cleaned, logical);
+        if (numeric == null) {
+            return false;
+        }
+        if (shouldBlockNumericFallbackForNextCommand(normalized, numeric)) {
+            return false;
+        }
+        if (shouldDiscardHallucinatedZeroVoice(cleaned, numeric, logical)) {
+            return false;
+        }
+        EditText target = getMeasurementEditTextForLogicalIndex(logical);
+        if (target == null) {
+            return false;
+        }
+        String display = formatByFieldIndex(numeric, logical);
+        if (shouldRejectVoiceZeroFormattedDisplay(display, cleaned, logical)) {
+            return false;
+        }
+        target.setText(display);
         focusInputByIndex(logical);
         showVoiceStatusToast("语音已写入当前项");
         return true;
@@ -3031,7 +3771,16 @@ public class MainActivity extends AppCompatActivity {
         if (t.contains("跳到") || t.contains("跳转") || t.contains("切到") || t.contains("切换")) {
             return true;
         }
-        return (t.contains("备注") && extractDigitLikePattern(t) != null) || t.matches(".*第[0-9零一二两三四五六七八九十]+[项行个条].*") || t.matches(".*[行项][0-9零一二两三四五六七八九十]+.*");
+        if (t.contains("备注") && extractDigitLikePattern(t) != null) {
+            return true;
+        }
+        if (t.matches(".*第[0-9零一二两三四五六七八九十]+[项行个条].*")) {
+            return true;
+        }
+        if (t.matches(".*[行项][0-9零一二两三四五六七八九十]+.*")) {
+            return true;
+        }
+        return false;
     }
 
     private String extractDigitLikePattern(String t) {
@@ -3039,51 +3788,75 @@ public class MainActivity extends AppCompatActivity {
             return null;
         }
         Matcher m = Pattern.compile("[0-9零一二两三四五六七八九十]+").matcher(t);
-        if (!m.find()) {
-            return null;
+        if (m.find()) {
+            return m.group();
         }
-        return m.group();
+        return null;
     }
 
     private boolean containsMeasurementFieldKeywordForCimoPriority(String text) {
         String t = normalizeSpeechText(text);
-        return t.contains("外径") || t.contains("椭圆度") || t.contains("圆锥度") || t.contains("高度") || t.contains("平行度") || t.contains("翘曲") || t.contains("垂直差") || t.contains("外圆涂") || t.contains("端面涂") || t.contains("粗糙度") || containsInsulationPerformanceKeyword(t) || t.contains("电容") || t.contains("外观");
+        // 「绝缘＋大于一」等整句应交绝缘三档解析，勿因含「绝缘」阻断 tryVoiceNumericDataFirst 内的绝缘分支
+        if (containsInsulationPerformanceKeyword(t) && matchesInsulationDiscreteTierPhrase(t)) {
+            return false;
+        }
+        return t.contains("外径") || t.contains("椭圆度") || t.contains("圆锥度")
+                || t.contains("高度") || t.contains("平行度") || t.contains("翘曲")
+                || t.contains("垂直差") || t.contains("外圆涂") || t.contains("端面涂")
+                || t.contains("外圆粗糙度") || t.contains("端面粗糙度") || t.contains("断面粗糙度")
+                || containsInsulationPerformanceKeyword(t) || t.contains("电容")
+                || t.contains("外观");
     }
 
-    private boolean applyInsulationVoiceShortcut(String normalized) {
-        Integer pick;
-        if (normalized == null || normalized.trim().isEmpty() || (pick = parseInsulationDiscreteFromText(normalized)) == null) {
+    /**
+     * 若文本可解析为绝缘 ＞1/＝1/＜1 三档之一，则勾选单选、刷新判定并聚焦绝缘行。
+     *
+     * @return 是否已成功应用绝缘档位
+     */
+    private boolean applyInsulationDiscretePickIfParsed(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return false;
+        }
+        Integer pick = parseInsulationDiscreteFromText(text);
+        if (pick == null) {
             return false;
         }
         setInsulationUiSelection(pick);
-        this.currentInputIndex = 15;
+        currentInputIndex = 15;
         refreshFromInputsAndJudge();
         focusInputByIndex(15);
         showVoiceStatusToast("语音已录入绝缘项");
         return true;
     }
 
+    /**
+     * 优先处理绝缘三档语音，避免 CIMO 下「大于一」等被当成纯数字写入其它输入框。
+     */
+    private boolean applyInsulationVoiceShortcut(String normalized) {
+        return applyInsulationDiscretePickIfParsed(normalized);
+    }
+
     private void focusInputByIndex(int logicalIndex) {
-        this.currentInputIndex = Math.max(0, Math.min(logicalIndex, 17));
-        ensureCimoFormPageShowsLogicalField(this.currentInputIndex);
+        currentInputIndex = Math.max(0, Math.min(logicalIndex, LOGICAL_FIELD_COUNT - 1));
+        ensureCimoFormPageShowsLogicalField(currentInputIndex);
         try {
-            if (this.currentInputIndex == 15) {
-                if (this.radioInsulationGt == null) {
+            if (currentInputIndex == 15) {
+                if (radioInsulationGt == null) {
                     return;
                 }
-                this.radioInsulationGt.requestFocus();
-                requestViewOnScreen(this.radioInsulationGt);
+                radioInsulationGt.requestFocus();
+                requestViewOnScreen(radioInsulationGt);
                 return;
             }
-            if (this.currentInputIndex == 17) {
-                if (this.radioAppearancePass == null) {
+            if (currentInputIndex == 17) {
+                if (radioAppearancePass == null) {
                     return;
                 }
-                this.radioAppearancePass.requestFocus();
-                requestViewOnScreen(this.radioAppearancePass);
+                radioAppearancePass.requestFocus();
+                requestViewOnScreen(radioAppearancePass);
                 return;
             }
-            int arrayIndex = mapLogicalToArrayIndex(this.currentInputIndex);
+            int arrayIndex = mapLogicalToArrayIndex(currentInputIndex);
             if (arrayIndex < 0) {
                 return;
             }
@@ -3091,9 +3864,9 @@ public class MainActivity extends AppCompatActivity {
             if (arrayIndex >= fields.length) {
                 return;
             }
-            EditText target = fields[arrayIndex];
+            final EditText target = fields[arrayIndex];
             target.requestFocus();
-            target.setSelection(target.getText() != null ? target.getText().length() : 0);
+            target.setSelection(target.getText() == null ? 0 : target.getText().length());
             requestViewOnScreen(target);
         } finally {
             updateCurrentInputRowHighlight();
@@ -3104,48 +3877,57 @@ public class MainActivity extends AppCompatActivity {
         if (view == null) {
             return;
         }
-        view.post(new Runnable() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda3
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$requestViewOnScreen$7(view);
-            }
+        view.post(() -> {
+            view.requestRectangleOnScreen(
+                    new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight()), true);
+            scrollMainFormToShowChild(view);
         });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$requestViewOnScreen$7(View view) {
-        view.requestRectangleOnScreen(new Rect(0, 0, view.getWidth(), view.getHeight()), true);
-        scrollMainFormToShowChild(view);
-    }
-
+    /** 导出或清空后回到表头区域，避免仍停在屏幕外的滚动位置。 */
     private void scrollMainFormToTop() {
+        if (BuildConfig.CIMO_DEVICE) {
+            return;
+        }
+        if (mainFormScrollView == null) {
+            return;
+        }
+        mainFormScrollView.post(() -> mainFormScrollView.smoothScrollTo(0, 0));
     }
 
-    private /* synthetic */ void lambda$scrollMainFormToTop$8() {
-        this.mainFormScrollView.smoothScrollTo(0, 0);
-    }
-
+    /**
+     * 主界面根为 ScrollView 时，仅靠 requestRectangleOnScreen 有时滚不到位，补一层显式滚动。
+     */
     private void scrollMainFormToShowChild(View child) {
-    }
-
-    private /* synthetic */ void lambda$scrollMainFormToShowChild$9(View child, View content) {
-        int topInContent = distanceFromAncestorTop(child, content);
-        int childH = Math.max(child.getHeight(), child.getMeasuredHeight());
-        if (childH <= 0) {
-            childH = (int) ((getResources().getDisplayMetrics().density * 48.0f) + 0.5f);
+        if (BuildConfig.CIMO_DEVICE) {
+            return;
         }
-        int scrollY = this.mainFormScrollView.getScrollY();
-        int paddingTop = this.mainFormScrollView.getPaddingTop();
-        int paddingBottom = this.mainFormScrollView.getPaddingBottom();
-        int viewport = (this.mainFormScrollView.getHeight() - paddingTop) - paddingBottom;
-        int margin = (int) ((getResources().getDisplayMetrics().density * 72.0f) + 0.5f);
-        int childTopVisible = topInContent - scrollY;
-        if (childTopVisible < margin) {
-            this.mainFormScrollView.smoothScrollTo(0, Math.max(0, topInContent - margin));
-        } else if (childTopVisible + childH > viewport - margin) {
-            int overflow = (childTopVisible + childH) - (viewport - margin);
-            this.mainFormScrollView.smoothScrollBy(0, overflow);
+        if (mainFormScrollView == null || child == null) {
+            return;
         }
+        View content = mainFormScrollView.getChildAt(0);
+        if (content == null) {
+            return;
+        }
+        mainFormScrollView.post(() -> {
+            int topInContent = distanceFromAncestorTop(child, content);
+            int childH = Math.max(child.getHeight(), child.getMeasuredHeight());
+            if (childH <= 0) {
+                childH = (int) (48f * getResources().getDisplayMetrics().density + 0.5f);
+            }
+            int scrollY = mainFormScrollView.getScrollY();
+            int paddingTop = mainFormScrollView.getPaddingTop();
+            int paddingBottom = mainFormScrollView.getPaddingBottom();
+            int viewport = mainFormScrollView.getHeight() - paddingTop - paddingBottom;
+            int margin = (int) (72f * getResources().getDisplayMetrics().density + 0.5f);
+            int childTopVisible = topInContent - scrollY;
+            if (childTopVisible < margin) {
+                mainFormScrollView.smoothScrollTo(0, Math.max(0, topInContent - margin));
+            } else if (childTopVisible + childH > viewport - margin) {
+                int overflow = childTopVisible + childH - (viewport - margin);
+                mainFormScrollView.smoothScrollBy(0, overflow);
+            }
+        });
     }
 
     private static int distanceFromAncestorTop(View child, View ancestor) {
@@ -3153,54 +3935,106 @@ public class MainActivity extends AppCompatActivity {
         View v = child;
         while (v != null && v != ancestor) {
             y += v.getTop();
-            Object parent = v.getParent();
-            v = parent instanceof View ? (View) parent : null;
+            ViewParent p = v.getParent();
+            v = p instanceof View ? (View) p : null;
         }
         return y;
     }
 
-    private void showExportSuccessSnackbar(String summary, final String absolutePath) {
-        View anchor = this.btnFormChunkNext;
-        if (anchor == null || anchor.getVisibility() != 0) {
-            anchor = this.mainFormScrollView;
+    private void showExportSuccessSnackbar(String summary, File exportedFile) {
+        View anchor = exportButton;
+        if (anchor == null || anchor.getVisibility() != View.VISIBLE) {
+            anchor = mainFormScrollView;
         }
+        String pathLine = exportedFile != null ? exportedFile.getAbsolutePath() : "";
         if (anchor == null) {
-            Toast.makeText(this, summary + "\n" + absolutePath, 1).show();
+            Toast.makeText(this, summary + "\n" + pathLine, Toast.LENGTH_LONG).show();
             return;
         }
-        Snackbar sb = Snackbar.make(anchor, summary, 0);
-        sb.setAction(R.string.snackbar_copy_path, new View.OnClickListener() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda6
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                MainActivity.this.lambda$showExportSuccessSnackbar$10(absolutePath, view);
+        if (!pathLine.isEmpty()) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("xlsx", pathLine));
             }
-        });
+        }
+        String msg = pathLine.isEmpty() ? summary : (summary + "\n" + pathLine);
+        Snackbar sb = Snackbar.make(anchor, msg, Snackbar.LENGTH_LONG);
+        if (exportedFile != null && exportedFile.isFile()) {
+            sb.setAction(R.string.snackbar_open_sheet, v -> openExportedSpreadsheet(exportedFile));
+        }
         sb.show();
+        if (!pathLine.isEmpty()) {
+            Toast.makeText(this, R.string.report_copied, Toast.LENGTH_SHORT).show();
+        }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showExportSuccessSnackbar$10(String absolutePath, View v) {
-        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("xlsx", absolutePath));
-            Toast.makeText(this, R.string.report_copied, 0).show();
+    /**
+     * 用 FileProvider 打开本应用写入的 xlsx，避免经浏览器/临时目录中转后被系统清理（Windows 下 IE 缓存找不到文件）。
+     */
+    private void openExportedSpreadsheet(File file) {
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(Intent.createChooser(intent, getString(R.string.snackbar_open_sheet_title)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.export_open_no_app, Toast.LENGTH_LONG).show();
         }
     }
 
     private boolean containsNextItemCommand(String text) {
         String normalized = normalizeSpeechText(text);
-        if (normalized.contains("下一组") || normalized.contains("后一组") || normalized.contains("下一页") || normalized.contains("后一页")) {
+        // CIMO 下「下一页/下一组」为整表分页；通用设备上「下一页」仍作「下一格」
+        if (BuildConfig.CIMO_DEVICE
+                && (normalized.contains("下一组") || normalized.contains("后一组")
+                || normalized.contains("下一页") || normalized.contains("后一页"))) {
             return false;
         }
-        return normalized.contains("下一项") || normalized.contains("下一向") || normalized.contains("下一像") || normalized.contains("下一项目") || normalized.contains("下一个") || normalized.contains("下一步") || normalized.contains("下一页") || normalized.contains("下1项") || normalized.contains("下1步") || normalized.contains("下个") || normalized.contains("下项") || normalized.matches(".*下[一1]([项向像步页个]|项目).*");
+        if (!BuildConfig.CIMO_DEVICE
+                && (normalized.contains("下一组") || normalized.contains("后一组"))) {
+            return false;
+        }
+        return normalized.contains("下一项")
+                || normalized.contains("下一向")
+                || normalized.contains("下一像")
+                || normalized.contains("下一项目")
+                || normalized.contains("下一个")
+                || normalized.contains("下一步")
+                || normalized.contains("下一页")
+                || normalized.contains("下1项")
+                || normalized.contains("下1步")
+                || normalized.contains("下个")
+                || normalized.contains("下项")
+                || normalized.matches(".*下[一1]([项向像步页个]|项目).*");
     }
 
     private boolean containsPreviousItemCommand(String text) {
         String normalized = normalizeSpeechText(text);
-        if (normalized.contains("上一组") || normalized.contains("前一组") || normalized.contains("上一页") || normalized.contains("前一页")) {
+        if (BuildConfig.CIMO_DEVICE
+                && (normalized.contains("上一组") || normalized.contains("前一组")
+                || normalized.contains("上一页") || normalized.contains("前一页"))) {
             return false;
         }
-        return normalized.contains("上一项") || normalized.contains("上一向") || normalized.contains("上一像") || normalized.contains("上一项目") || normalized.contains("上一个") || normalized.contains("上一步") || normalized.contains("上一页") || normalized.contains("上1项") || normalized.contains("上1步") || normalized.contains("上个") || normalized.contains("上项") || normalized.matches(".*上[一1]([项向像步页个]|项目).*");
+        if (!BuildConfig.CIMO_DEVICE
+                && (normalized.contains("上一组") || normalized.contains("前一组"))) {
+            return false;
+        }
+        return normalized.contains("上一项")
+                || normalized.contains("上一向")
+                || normalized.contains("上一像")
+                || normalized.contains("上一项目")
+                || normalized.contains("上一个")
+                || normalized.contains("上一步")
+                || normalized.contains("上一页")
+                || normalized.contains("上1项")
+                || normalized.contains("上1步")
+                || normalized.contains("上个")
+                || normalized.contains("上项")
+                || normalized.matches(".*上[一1]([项向像步页个]|项目).*");
     }
 
     private boolean isLikelyNextCommandIntent(String normalizedText) {
@@ -3208,10 +4042,25 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         String normalized = normalizeSpeechText(normalizedText);
-        if ("下页".equals(normalized) || normalized.contains("下一组") || normalized.contains("后一组") || normalized.contains("下一页") || normalized.contains("后一页")) {
+        if (BuildConfig.CIMO_DEVICE && "下页".equals(normalized)) {
             return false;
         }
-        return normalized.matches("^(下)?[一1]个$") || normalized.matches("^(下)?[一1]项$") || normalized.matches("^下个$") || normalized.matches("^下项$") || normalized.matches("^下步$") || normalized.matches("^下页$");
+        if (BuildConfig.CIMO_DEVICE
+                && (normalized.contains("下一组") || normalized.contains("后一组")
+                || normalized.contains("下一页") || normalized.contains("后一页"))) {
+            return false;
+        }
+        if (!BuildConfig.CIMO_DEVICE
+                && (normalized.contains("下一组") || normalized.contains("后一组"))) {
+            return false;
+        }
+        // 常见误识别：把“下一个”识别成“一个/1个”
+        return normalized.matches("^(下)?[一1]个$")
+                || normalized.matches("^(下)?[一1]项$")
+                || normalized.matches("^下个$")
+                || normalized.matches("^下项$")
+                || normalized.matches("^下步$")
+                || normalized.matches("^下页$");
     }
 
     private boolean isLikelyPreviousCommandIntent(String normalizedText) {
@@ -3219,10 +4068,21 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         String normalized = normalizeSpeechText(normalizedText);
-        if ("上页".equals(normalized) || normalized.contains("上一组") || normalized.contains("前一组") || normalized.contains("上一页") || normalized.contains("前一页")) {
+        if (BuildConfig.CIMO_DEVICE
+                && ("上页".equals(normalized) || normalized.contains("上一组") || normalized.contains("前一组")
+                || normalized.contains("上一页") || normalized.contains("前一页"))) {
             return false;
         }
-        return normalized.matches("^(上)?[一1]个$") || normalized.matches("^(上)?[一1]项$") || normalized.matches("^上个$") || normalized.matches("^上项$") || normalized.matches("^上步$") || normalized.matches("^上页$");
+        if (!BuildConfig.CIMO_DEVICE
+                && (normalized.contains("上一组") || normalized.contains("前一组"))) {
+            return false;
+        }
+        return normalized.matches("^(上)?[一1]个$")
+                || normalized.matches("^(上)?[一1]项$")
+                || normalized.matches("^上个$")
+                || normalized.matches("^上项$")
+                || normalized.matches("^上步$")
+                || normalized.matches("^上页$");
     }
 
     private int resolveFieldIndexByVoice(String normalizedText) {
@@ -3230,46 +4090,22 @@ public class MainActivity extends AppCompatActivity {
         if (text.isEmpty()) {
             return -1;
         }
-        if (text.contains("外径")) {
-            return 0;
-        }
-        if (text.contains("椭圆度")) {
-            return 4;
-        }
-        if (text.contains("圆锥度")) {
-            return 5;
-        }
-        if (text.contains("高度")) {
-            return 6;
-        }
-        if (text.contains("平行度")) {
-            return 8;
-        }
-        if (text.contains("翘曲")) {
-            return 9;
-        }
-        if (text.contains("垂直差")) {
-            return 10;
-        }
-        if (text.contains("外圆涂层厚度") || text.contains("外圆涂厚度")) {
-            return 11;
-        }
-        if (text.contains("端面涂层厚度") || text.contains("端面涂厚度")) {
-            return 12;
-        }
-        if (text.contains("外圆粗糙度")) {
-            return 13;
-        }
-        if (text.contains("端面粗糙度") || text.contains("断面粗糙度")) {
-            return 14;
-        }
-        if (text.contains("绝缘性能") || text.contains("缘性能")) {
-            return 15;
-        }
-        if (text.contains("电容")) {
-            return 16;
-        }
-        return text.contains("外观") ? 17 : -1;
+        if (text.contains("外径")) return 0;
+        if (text.contains("椭圆度")) return 4;
+        if (text.contains("圆锥度")) return 5;
+        if (text.contains("高度")) return 6;
+        if (text.contains("平行度")) return 8;
+        if (text.contains("翘曲")) return 9;
+        if (text.contains("垂直差")) return 10;
+        if (text.contains("外圆涂层厚度") || text.contains("外圆涂厚度")) return 11;
+        if (text.contains("端面涂层厚度") || text.contains("端面涂厚度")) return 12;
+        if (text.contains("电容")) return 16;
+        // 须在「粗糙度」之前：否则一句里同时误带「端面粗糙度」与「绝缘」时会跳到 14 而非绝缘行
+        if (text.contains("绝缘性能") || text.contains("缘性能") || text.contains("绝缘")) return 15;
+        if (text.contains("外圆粗糙度")) return 13;
+        if (text.contains("端面粗糙度") || text.contains("断面粗糙度")) return 14;
+        if (text.contains("外观")) return 17;
+        return -1;
     }
 
     private boolean containsAnyNumericToken(String text) {
@@ -3278,57 +4114,95 @@ public class MainActivity extends AppCompatActivity {
 
     private String getFieldLabelByIndex(int index) {
         switch (index) {
+            case 0: return "外径";
+            case 1:
+            case 2:
+            case 3:
+                return "外径";
+            case 4: return "椭圆度";
+            case 5: return "圆锥度";
+            case 6:
+            case 7:
+                return "高度";
+            case 8: return "平行度";
+            case 9: return "翘曲";
+            case 10: return "垂直差";
+            case 11: return "外圆涂层厚度";
+            case 12: return "端面涂层厚度";
+            case 13: return "外圆粗糙度";
+            case 14: return "端面粗糙度";
+            case 15: return "绝缘性能";
+            case 16: return "电容";
+            case 17: return "外观";
+            default: return "当前项";
         }
-        return "外径";
     }
 
     private boolean shouldBlockNumericFallbackForNextCommand(String normalizedText, String numeric) {
         if (numeric == null) {
             return false;
         }
-        if (!"1".equals(numeric) && !BuildConfig.VERSION_NAME.equals(numeric) && !"01".equals(numeric)) {
+        // “下一个”被误识别时常落成 1，命令语境下阻断写入数字 1
+        if (!"1".equals(numeric) && !"1.0".equals(numeric) && !"01".equals(numeric)) {
             return false;
         }
         String normalized = normalizeSpeechText(normalizedText);
-        return normalized.contains("下") || normalized.contains("个") || normalized.contains("项") || normalized.contains("步") || normalized.contains("页");
+        return normalized.contains("下")
+                || normalized.contains("个")
+                || normalized.contains("项")
+                || normalized.contains("步")
+                || normalized.contains("页");
     }
 
     private boolean containsClearCommand(String text) {
         String normalized = normalizeSpeechText(text);
-        return normalized.contains("清空") || normalized.contains("清除") || normalized.contains("重置");
+        return normalized.contains("清空")
+                || normalized.contains("清除")
+                || normalized.contains("重置");
     }
 
+    /**
+     * 语音：「清空/清除 + 项目名」清空该检验项下全部格；「清空当前项」等清空当前项对应一组数据。
+     * 「清空全部/全部清空」已废弃，会提示用分项清空。
+     */
     private boolean tryClearItemByVoice(String normalized) {
         if (!normalized.contains("清空") && !normalized.contains("清除")) {
             return false;
         }
-        if (normalized.contains("全部清空") || normalized.contains("全部清除") || normalized.contains("清空全部") || normalized.contains("清除全部")) {
+        if (normalized.contains("全部清空")
+                || normalized.contains("全部清除")
+                || normalized.contains("清空全部")
+                || normalized.contains("清除全部")) {
             showVoiceStatusToast("请用「清空」加项目名，如：清空外径、清空高度、清空当前项");
             return true;
         }
-        if (normalized.contains("当前项") || normalized.contains("这一个") || normalized.contains("这一项") || normalized.contains("本项")) {
-            int item = mapLogicalToClearItemKey(this.currentInputIndex);
+        if (normalized.contains("当前项")
+                || normalized.contains("这一个")
+                || normalized.contains("这一项")
+                || normalized.contains("本项")) {
+            int item = mapLogicalToClearItemKey(currentInputIndex);
             clearEntireLogicalItem(item);
             showVoiceStatusToast("已清空「" + getFieldLabelByIndex(item) + "」");
             return true;
         }
-        int item2 = resolveClearItemKeyword(normalized);
-        if (item2 < 0) {
-            return false;
+        int item = resolveClearItemKeyword(normalized);
+        if (item >= 0) {
+            clearEntireLogicalItem(item);
+            showVoiceStatusToast("已清空「" + getFieldLabelByIndex(item) + "」");
+            return true;
         }
-        clearEntireLogicalItem(item2);
-        showVoiceStatusToast("已清空「" + getFieldLabelByIndex(item2) + "」");
-        return true;
+        return false;
     }
 
+    /** 多格同项（外径/高度）时统一映射到该「项目」代表下标。 */
     private int mapLogicalToClearItemKey(int logicalIndex) {
         if (logicalIndex >= 0 && logicalIndex <= 3) {
             return 0;
         }
-        if (logicalIndex != 6 && logicalIndex != 7) {
-            return Math.max(0, Math.min(logicalIndex, 17));
+        if (logicalIndex == 6 || logicalIndex == 7) {
+            return 6;
         }
-        return 6;
+        return Math.max(0, Math.min(logicalIndex, LOGICAL_FIELD_COUNT - 1));
     }
 
     private int resolveClearItemKeyword(String n) {
@@ -3377,123 +4251,48 @@ public class MainActivity extends AppCompatActivity {
         return -1;
     }
 
-    private void clearEntireLogicalItem(int logicalIndex) {
-        int key = mapLogicalToClearItemKey(logicalIndex);
-        this.suppressWatcherCallback = true;
+    private void clearEntireLogicalItem(int itemKey) {
+        itemKey = mapLogicalToClearItemKey(itemKey);
+        suppressWatcherCallback = true;
         try {
-            String empty = "";
-            if (key >= 0 && key <= 3) {
-                if (this.inputOuterDiameter1 != null) {
-                    this.inputOuterDiameter1.setText(empty);
-                }
-                if (this.inputOuterDiameter2 != null) {
-                    this.inputOuterDiameter2.setText(empty);
-                }
-                if (this.inputOuterDiameter3 != null) {
-                    this.inputOuterDiameter3.setText(empty);
-                }
-                if (this.inputOuterDiameter4 != null) {
-                    this.inputOuterDiameter4.setText(empty);
-                }
-            } else if (key == 4) {
-                if (this.inputEllipticity != null) {
-                    this.inputEllipticity.setText(empty);
-                }
-            } else if (key == 5) {
-                if (this.inputConicity != null) {
-                    this.inputConicity.setText(empty);
-                }
-            } else if (key == 6) {
-                if (this.inputHeight1 != null) {
-                    this.inputHeight1.setText(empty);
-                }
-                if (this.inputHeight2 != null) {
-                    this.inputHeight2.setText(empty);
-                }
-            } else if (key == 8) {
-                if (this.inputParallelism != null) {
-                    this.inputParallelism.setText(empty);
-                }
-            } else if (key == 9) {
-                if (this.inputWarpage != null) {
-                    this.inputWarpage.setText(empty);
-                }
-            } else if (key == 10) {
-                if (this.inputVerticalDifference != null) {
-                    this.inputVerticalDifference.setText(empty);
-                }
-            } else if (key == 11) {
-                if (this.inputOuterCoating != null) {
-                    this.inputOuterCoating.setText(empty);
-                }
-            } else if (key == 12) {
-                if (this.inputEndCoating != null) {
-                    this.inputEndCoating.setText(empty);
-                }
-            } else if (key == 13) {
-                if (this.inputOuterRoughness != null) {
-                    this.inputOuterRoughness.setText(empty);
-                }
-            } else if (key == 14) {
-                if (this.inputEndRoughness != null) {
-                    this.inputEndRoughness.setText(empty);
-                }
-            } else if (key == 15) {
+            if (itemKey >= 0 && itemKey <= 3) {
+                inputOuterDiameter1.setText("");
+                inputOuterDiameter2.setText("");
+                inputOuterDiameter3.setText("");
+                inputOuterDiameter4.setText("");
+            } else if (itemKey == 4) {
+                inputEllipticity.setText("");
+            } else if (itemKey == 5) {
+                inputConicity.setText("");
+            } else if (itemKey == 6) {
+                inputHeight1.setText("");
+                inputHeight2.setText("");
+            } else if (itemKey == 8) {
+                inputParallelism.setText("");
+            } else if (itemKey == 9) {
+                inputWarpage.setText("");
+            } else if (itemKey == 10) {
+                inputVerticalDifference.setText("");
+            } else if (itemKey == 11) {
+                inputOuterCoating.setText("");
+            } else if (itemKey == 12) {
+                inputEndCoating.setText("");
+            } else if (itemKey == 13) {
+                inputOuterRoughness.setText("");
+            } else if (itemKey == 14) {
+                inputEndRoughness.setText("");
+            } else if (itemKey == 15) {
                 clearInsulationUiSelection();
-                if (this.measurementData != null) {
-                    this.measurementData.setInsulationChoice(null);
-                }
-            } else if (key == 16) {
-                if (this.inputCapacitance != null) {
-                    this.inputCapacitance.setText(empty);
-                }
-                if (this.measurementData != null) {
-                    this.measurementData.setCapacitance(null);
-                }
-            } else if (key == 17) {
+            } else if (itemKey == 16) {
+                inputCapacitance.setText("");
+            } else if (itemKey == 17) {
                 clearAppearanceUiSelection();
-                if (this.measurementData != null) {
-                    this.measurementData.setAppearance(null);
-                }
-            }
-            if (key >= 0 && key <= 3 && this.measurementData != null) {
-                this.measurementData.setOuterDeviations(null);
-            }
-            if (key == 4 && this.measurementData != null) {
-                this.measurementData.setEllipticity(null);
-            }
-            if (key == 5 && this.measurementData != null) {
-                this.measurementData.setConicity(null);
-            }
-            if (key == 6 && this.measurementData != null) {
-                this.measurementData.setHeightDeviations(null);
-            }
-            if (key == 8 && this.measurementData != null) {
-                this.measurementData.setParallelism(null);
-            }
-            if (key == 9 && this.measurementData != null) {
-                this.measurementData.setWarpage(null);
-            }
-            if (key == 10 && this.measurementData != null) {
-                this.measurementData.setVerticalDifference(null);
-            }
-            if (key == 11 && this.measurementData != null) {
-                this.measurementData.setOuterCoatingThickness(null);
-            }
-            if (key == 12 && this.measurementData != null) {
-                this.measurementData.setEndCoatingThickness(null);
-            }
-            if (key == 13 && this.measurementData != null) {
-                this.measurementData.setOuterRoughness(null);
-            }
-            if (key == 14 && this.measurementData != null) {
-                this.measurementData.setEndRoughness(null);
             }
         } finally {
-            this.suppressWatcherCallback = false;
+            suppressWatcherCallback = false;
         }
         refreshFromInputsAndJudge();
-        focusInputByIndex(key);
+        focusInputByIndex(itemKey == 6 ? 6 : itemKey);
         saveDraftInputs();
     }
 
@@ -3502,138 +4301,239 @@ public class MainActivity extends AppCompatActivity {
         if (containsContinueUploadCommand(normalized) || containsCancelUploadCommand(normalized)) {
             return false;
         }
-        return normalized.contains("导出数据") || normalized.contains("导出") || normalized.contains("开始导出") || normalized.contains("去导出") || normalized.contains("提交导出") || normalized.contains("保存导出");
+        return normalized.contains("导出数据")
+                || normalized.contains("导出")
+                || normalized.contains("开始导出")
+                || normalized.contains("去导出")
+                || normalized.contains("提交导出")
+                || normalized.contains("保存导出");
     }
 
     private boolean containsCancelUploadCommand(String text) {
         String normalized = normalizeSpeechText(text);
-        return normalized.contains("取消导出") || normalized.contains("停止导出") || normalized.contains("暂停导出") || normalized.contains("取消上传") || normalized.contains("停止上传") || normalized.contains("暂停上传") || normalized.contains("取消识别") || normalized.contains("停止识别");
+        return normalized.contains("取消导出")
+                || normalized.contains("停止导出")
+                || normalized.contains("暂停导出")
+                || normalized.contains("取消上传")
+                || normalized.contains("停止上传")
+                || normalized.contains("暂停上传")
+                || normalized.contains("取消识别")
+                || normalized.contains("停止识别");
     }
 
     private boolean containsContinueUploadCommand(String text) {
         String normalized = normalizeSpeechText(text);
-        return normalized.contains("继续导出") || normalized.contains("恢复导出") || normalized.contains("继续上传") || normalized.contains("恢复上传") || normalized.contains("继续识别") || normalized.contains("恢复识别") || normalized.contains("继续录入");
+        return normalized.contains("继续导出")
+                || normalized.contains("恢复导出")
+                || normalized.contains("继续上传")
+                || normalized.contains("恢复上传")
+                || normalized.contains("继续识别")
+                || normalized.contains("恢复识别")
+                || normalized.contains("继续录入");
     }
 
+    /**
+     * 语音唤起软键盘（与「继续导出」按钮相同效果；CIMO 下会进入允许显示时间窗，避免立即被焦点逻辑收起）。
+     */
     private boolean containsOpenKeyboardCommand(String text) {
         String normalized = normalizeSpeechText(text);
-        return normalized.contains("打开键盘") || normalized.contains("开启键盘") || normalized.contains("显示键盘") || normalized.contains("调出键盘") || normalized.contains("弹出键盘") || normalized.contains("打开软键盘") || normalized.contains("显示软键盘") || normalized.contains("软键盘打开") || normalized.contains("把键盘打开") || normalized.contains("唤出键盘") || normalized.contains("出来键盘");
+        return normalized.contains("打开键盘")
+                || normalized.contains("开启键盘")
+                || normalized.contains("显示键盘")
+                || normalized.contains("调出键盘")
+                || normalized.contains("弹出键盘")
+                || normalized.contains("打开软键盘")
+                || normalized.contains("显示软键盘")
+                || normalized.contains("软键盘打开")
+                || normalized.contains("把键盘打开")
+                || normalized.contains("唤出键盘")
+                || normalized.contains("出来键盘");
     }
 
     private void openSoftInputByVoiceCommand() {
-        cimoShowSoftInputForUserResume();
+        if (BuildConfig.CIMO_DEVICE) {
+            cimoShowSoftInputForUserResume();
+        } else {
+            View target = getFocusedDataInput();
+            if (target == null) {
+                return;
+            }
+            postRequestShowSoftInput(target);
+        }
         showVoiceStatusToast("已打开键盘");
     }
 
     private void syncInputsFromMeasurementData() {
-        populateVisibleFieldsFromMeasurementModel();
-        if (this.measurementData != null) {
-            setAppearanceUiSelection(this.measurementData.isAppearance());
+        suppressWatcherCallback = true;
+        try {
+            if (measurementData.getEllipticity() != null) {
+                inputEllipticity.setText(formatInteger(measurementData.getEllipticity()));
+            }
+            if (measurementData.getConicity() != null) {
+                inputConicity.setText(formatInteger(measurementData.getConicity()));
+            }
+            if (measurementData.getHeightDeviations() != null && measurementData.getHeightDeviations().length == 2) {
+                double[] hd = measurementData.getHeightDeviations();
+                inputHeight1.setText(String.valueOf(Math.round(hd[0])));
+                inputHeight2.setText(String.valueOf(Math.round(hd[1])));
+            }
+            if (measurementData.getParallelism() != null) {
+                inputParallelism.setText(formatInteger(measurementData.getParallelism()));
+            }
+            if (measurementData.getWarpage() != null) {
+                inputWarpage.setText(formatInteger(measurementData.getWarpage()));
+            }
+            if (measurementData.getVerticalDifference() != null) {
+                inputVerticalDifference.setText(formatInteger(measurementData.getVerticalDifference()));
+            }
+            if (measurementData.getOuterCoatingThickness() != null) {
+                inputOuterCoating.setText(formatTwoDecimals(measurementData.getOuterCoatingThickness()));
+            }
+            if (measurementData.getEndCoatingThickness() != null) {
+                inputEndCoating.setText(formatDouble(measurementData.getEndCoatingThickness()));
+            }
+            if (measurementData.getOuterRoughness() != null) {
+                inputOuterRoughness.setText(formatThreeDecimals(measurementData.getOuterRoughness()));
+            }
+            if (measurementData.getEndRoughness() != null) {
+                inputEndRoughness.setText(formatThreeDecimals(measurementData.getEndRoughness()));
+            }
+            if (measurementData.getInsulationChoice() == null) {
+                clearInsulationUiSelection();
+            } else {
+                setInsulationUiSelection(measurementData.getInsulationChoice());
+            }
+            if (measurementData.getCapacitance() != null) {
+                inputCapacitance.setText(formatTwoDecimals(measurementData.getCapacitance()));
+            }
+            setAppearanceUiSelection(measurementData.isAppearance());
+        } finally {
+            suppressWatcherCallback = false;
         }
+        refreshFromInputsAndJudge();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cancelUploadAndRecognition() {
-        this.cimoAllowVisibleSoftInputUntilMs = 0L;
+    private void cancelUploadAndRecognition() {
+        cimoAllowVisibleSoftInputUntilMs = 0L;
         cimoHideSoftInput();
         bumpRecognitionSession();
-        this.continuousRecognitionEnabled = false;
-        this.pendingAutoStartRecording = false;
-        this.currentAutoStopRecordingMs = BASE_AUTO_STOP_RECORDING_MS;
-        this.speechDetectedInCurrentRecording = false;
-        this.speechStartHitCount = 0;
+        continuousRecognitionEnabled = false;
+        pendingAutoStartRecording = false;
+        currentSpeechEndSilenceMs = SPEECH_END_SILENCE_BASE_MS;
+        speechDetectedInCurrentRecording = false;
+        speechStartHitCount = 0;
         resetVadNoiseTracking();
         cancelAutoStopRecording();
         clearPendingRecognition();
-        if (this.isRecording) {
+        if (isRecording) {
             forceStopRecordingSilently();
         }
-        Toast.makeText(this, R.string.export_flow_cancelled_toast, 0).show();
+        Toast.makeText(this, R.string.export_flow_cancelled_toast, Toast.LENGTH_SHORT).show();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void continueUploadAndRecognition() {
+    private void continueUploadAndRecognition() {
         if (!hasRecordPermission()) {
-            Toast.makeText(this, "请先授予录音权限", 0).show();
-            this.requestRecordAudioLauncher.launch("android.permission.RECORD_AUDIO");
+            Toast.makeText(this, "请先授予录音权限", Toast.LENGTH_SHORT).show();
+            requestRecordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO);
             return;
         }
-        if (this.continuousRecognitionEnabled && this.isRecording) {
-            Toast.makeText(this, R.string.export_flow_busy_toast, 0).show();
+        if (continuousRecognitionEnabled && isRecording) {
+            Toast.makeText(this, R.string.export_flow_busy_toast, Toast.LENGTH_SHORT).show();
             return;
         }
-        this.continuousRecognitionEnabled = true;
-        this.pendingAutoStartRecording = true;
-        this.currentAutoStopRecordingMs = BASE_AUTO_STOP_RECORDING_MS;
-        this.speechDetectedInCurrentRecording = false;
-        this.speechStartHitCount = 0;
+
+        continuousRecognitionEnabled = true;
+        pendingAutoStartRecording = true;
+        currentSpeechEndSilenceMs = SPEECH_END_SILENCE_BASE_MS;
+        speechDetectedInCurrentRecording = false;
+        speechStartHitCount = 0;
         resetVadNoiseTracking();
-        if (this.isServiceBound && this.recordingService != null) {
-            this.pendingAutoStartRecording = false;
-            if (!this.isRecording) {
+
+        if (isServiceBound && recordingService != null) {
+            pendingAutoStartRecording = false;
+            if (!isRecording) {
                 startRecording();
             }
         } else {
             bindRecordingService();
         }
-        cimoShowSoftInputForUserResume();
-        Toast.makeText(this, R.string.export_flow_resumed_toast, 0).show();
+        if (BuildConfig.CIMO_DEVICE) {
+            cimoShowSoftInputForUserResume();
+        }
+        Toast.makeText(this, R.string.export_flow_resumed_toast, Toast.LENGTH_SHORT).show();
     }
 
     private void checkPermissions() {
+        // 检查录音权限
         if (!hasRecordPermission()) {
-            this.requestRecordAudioLauncher.launch("android.permission.RECORD_AUDIO");
+            requestRecordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO);
         }
+        // INTERNET 是普通权限，不需要运行时申请
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void startRecording() {
+    private String audioFilePath;
+
+    private void startRecording() {
+        // 检查录音权限
         if (!hasRecordPermission()) {
-            Toast.makeText(this, "请先授予录音权限", 0).show();
-            this.requestRecordAudioLauncher.launch("android.permission.RECORD_AUDIO");
+            Toast.makeText(this, "请先授予录音权限", Toast.LENGTH_SHORT).show();
+            requestRecordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO);
             return;
         }
-        if (this.isRecording) {
-            Toast.makeText(this, "录音已在进行中", 0).show();
+
+        if (isRecording) {
+            Toast.makeText(this, "录音已在进行中", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!this.isServiceBound || this.recordingService == null) {
-            this.pendingAutoStartRecording = true;
-            Toast.makeText(this, "正在连接录音服务，请稍候", 0).show();
+
+        if (!isServiceBound || recordingService == null) {
+            pendingAutoStartRecording = true;
+            Toast.makeText(this, "正在连接录音服务，请稍候", Toast.LENGTH_SHORT).show();
             bindRecordingService();
             return;
         }
-        RecordingService.RecordingResult startResult = this.recordingService.startRecording();
+
+        RecordingService.RecordingResult startResult = recordingService.startRecording();
         if (startResult.successful) {
-            this.pendingAutoStartRecording = false;
-            this.continuousRecognitionEnabled = true;
-            this.audioFilePath = startResult.audioFilePath;
-            this.isRecording = true;
-            this.currentRecordingStartMs = System.currentTimeMillis();
-            this.lastSpeechDetectedMs = this.currentRecordingStartMs;
-            this.speechStartHitCount = 0;
-            this.speechDetectedInCurrentRecording = false;
+            pendingAutoStartRecording = false;
+            continuousRecognitionEnabled = true;
+            audioFilePath = startResult.audioFilePath;
+            isRecording = true;
+            currentRecordingStartMs = System.currentTimeMillis();
+            lastSpeechDetectedMs = currentRecordingStartMs;
+            speechStartHitCount = 0;
+            speechDetectedInCurrentRecording = false;
+            vadSegmentFirstSpeechMs = 0L;
+            voiceListeningHintShownThisSegment = false;
             resetVadNoiseTracking();
             scheduleAutoStopRecording();
-            return;
+        } else {
+            pendingAutoStartRecording = false;
+            isRecording = false;
+            Toast.makeText(this, "启动录音失败: " + startResult.errorMessage, Toast.LENGTH_LONG).show();
         }
-        this.pendingAutoStartRecording = false;
-        this.isRecording = false;
-        Toast.makeText(this, "启动录音失败: " + startResult.errorMessage, 1).show();
     }
 
     private void cimoMarkUserAllowSoftInputForWindow() {
-        this.cimoAllowVisibleSoftInputUntilMs = System.currentTimeMillis() + PRE_SPEECH_TIMEOUT_MS;
+        cimoAllowVisibleSoftInputUntilMs = System.currentTimeMillis() + 3000L;
     }
 
+    /**
+     * 仅在用户主动操作（「继续导出」或语音「打开键盘」等）时弹出软键盘；不会随自动/连续 {@link #startRecording()} 被调用。
+     */
     private void cimoShowSoftInputForUserResume() {
-        int arr;
+        if (!BuildConfig.CIMO_DEVICE) {
+            return;
+        }
         cimoMarkUserAllowSoftInputForWindow();
         View target = getStrictlyFocusedMeasurementEditText();
-        if (target == null && (arr = mapLogicalToArrayIndex(this.currentInputIndex)) >= 0) {
-            View[] list = getAllInputFields();
-            if (arr < list.length) {
-                target = list[arr];
+        if (target == null) {
+            int arr = mapLogicalToArrayIndex(currentInputIndex);
+            if (arr >= 0) {
+                EditText[] list = getAllInputFields();
+                if (arr < list.length) {
+                    target = list[arr];
+                }
             }
         }
         if (target == null) {
@@ -3642,107 +4542,89 @@ public class MainActivity extends AppCompatActivity {
         postRequestShowSoftInput(target);
     }
 
-    private void postRequestShowSoftInput(final View showTarget) {
+    private void postRequestShowSoftInput(View showTarget) {
         if (showTarget == null) {
             return;
         }
-        showTarget.post(new Runnable() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda1
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$postRequestShowSoftInput$11(showTarget);
+        showTarget.post(() -> {
+            showTarget.requestFocus();
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(showTarget, InputMethodManager.SHOW_IMPLICIT);
             }
         });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$postRequestShowSoftInput$11(View showTarget) {
-        showTarget.requestFocus();
-        InputMethodManager imm = (InputMethodManager) getSystemService("input_method");
-        if (imm != null) {
-            imm.showSoftInput(showTarget, 1);
+    /**
+     * 若焦点落到输入框且并非用户刚允许显示软键盘，则主动收起，抑制定制 ROM 强制弹出。
+     */
+    private void cimoSuppressImeIfFocusWithoutPermission() {
+        if (!BuildConfig.CIMO_DEVICE) {
+            return;
         }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cimoSuppressImeIfFocusWithoutPermission() {
-        if (System.currentTimeMillis() <= this.cimoAllowVisibleSoftInputUntilMs) {
+        if (System.currentTimeMillis() <= cimoAllowVisibleSoftInputUntilMs) {
             return;
         }
         cimoHideSoftInput();
     }
 
     private void cimoHideSoftInput() {
+        if (!BuildConfig.CIMO_DEVICE) {
+            return;
+        }
         View t = getCurrentFocus();
         if (t == null) {
             t = getWindow().getDecorView();
         }
-        InputMethodManager imm = (InputMethodManager) getSystemService("input_method");
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
             imm.hideSoftInputFromWindow(t.getWindowToken(), 0);
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void stopRecording() {
+    private void stopRecording() {
         cancelAutoStopRecording();
-        if (this.isRecording) {
-            if (!this.isServiceBound || this.recordingService == null) {
-                this.isRecording = false;
-                Toast.makeText(this, "录音服务未连接", 0).show();
+        if (isRecording) {
+            if (!isServiceBound || recordingService == null) {
+                isRecording = false;
+                Toast.makeText(this, "录音服务未连接", Toast.LENGTH_SHORT).show();
                 return;
             }
-            try {
-                RecordingService.RecordingResult stopResult = this.recordingService.stopRecording();
-                this.isRecording = false;
-                this.audioFilePath = stopResult.audioFilePath;
-                if (!stopResult.successful) {
-                    Toast.makeText(this, "录音停止失败: " + stopResult.errorMessage, 0).show();
-                    return;
-                }
-                String currentAudioPath = this.audioFilePath;
-                boolean hasSpeech = this.speechDetectedInCurrentRecording;
-                this.speechDetectedInCurrentRecording = false;
-                if (this.continuousRecognitionEnabled) {
-                    scheduleNextRecognitionRound();
-                }
-                if (!hasSpeech) {
-                    return;
-                }
-                showVoiceStatusToast("识别中…");
-                enqueueRecognition(currentAudioPath);
-                return;
-            } catch (Throwable t) {
-                this.isRecording = false;
-                Toast.makeText(this, "录音停止异常: " + t.getClass().getSimpleName(), 1).show();
-                return;
-            }
-        }
-        Toast.makeText(this, "未在录音", 0).show();
-    }
 
-    private byte[] readAllBytes(File file) throws IOException {
-        FileInputStream fis = new FileInputStream(file);
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        try {
-            byte[] chunk = new byte[4096];
-            while (true) {
-                int read = fis.read(chunk);
-                if (read == -1) {
-                    break;
-                }
-                buffer.write(chunk, 0, read);
-            }
-            byte[] byteArray = buffer.toByteArray();
+            RecordingService.RecordingResult stopResult;
             try {
-                fis.close();
-            } catch (IOException e) {
+                stopResult = recordingService.stopRecording();
+            } catch (Throwable t) {
+                isRecording = false;
+                Toast.makeText(this, "录音停止异常: " + t.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
+                return;
             }
-            try {
-                buffer.close();
-            } catch (IOException e2) {
+            isRecording = false;
+            audioFilePath = stopResult.audioFilePath;
+
+            if (!stopResult.successful) {
+                Toast.makeText(this, "录音停止失败: " + stopResult.errorMessage, Toast.LENGTH_SHORT).show();
+                return;
             }
-            return byteArray;
-        } finally {
+
+            final String currentAudioPath = audioFilePath;
+            final boolean hasSpeech = speechDetectedInCurrentRecording;
+            speechDetectedInCurrentRecording = false;
+
+            // 先进入下一轮采集，再在后台处理当前音频识别，缩短体感延迟
+            if (continuousRecognitionEnabled) {
+                scheduleNextRecognitionRound();
+            }
+            java.io.File segmentFile = currentAudioPath != null ? new java.io.File(currentAudioPath) : null;
+            boolean worthOfflineDecode = hasSpeech
+                    || (segmentFile != null && segmentFile.exists()
+                    && segmentFile.length() >= MIN_AUDIO_BYTES_TO_RETRY_ASR_WITHOUT_VAD);
+            if (!worthOfflineDecode) {
+                return;
+            }
+            enqueueRecognition(currentAudioPath);
+        } else {
+            Toast.makeText(this, "未在录音", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -3750,312 +4632,169 @@ public class MainActivity extends AppCompatActivity {
         if (audioPath == null || audioPath.trim().isEmpty()) {
             return;
         }
-        long sessionId = getRecognitionSessionId();
-        synchronized (this.recognitionLock) {
-            if (this.recognitionInProgress) {
-                this.pendingRecognitionAudioPath = audioPath;
+        final long sessionId = getRecognitionSessionId();
+        boolean shouldStartNow;
+        synchronized (recognitionLock) {
+            if (recognitionInProgress) {
+                while (pendingRecognitionSegments.size() >= MAX_PENDING_ASR_SEGMENTS) {
+                    pendingRecognitionSegments.removeFirst();
+                }
+                pendingRecognitionSegments.addLast(audioPath);
                 return;
             }
-            this.recognitionInProgress = true;
-            if (1 != 0) {
-                submitRecognitionTask(audioPath, sessionId);
-            }
+            recognitionInProgress = true;
+            shouldStartNow = true;
+        }
+        if (shouldStartNow) {
+            submitRecognitionTask(audioPath, sessionId);
         }
     }
 
     private void submitRecognitionTask(final String audioPath, final long sessionId) {
-        this.recognitionExecutor.execute(new Runnable() { // from class: com.example.voicerecorder.MainActivity.13
-            @Override // java.lang.Runnable
-            public void run() {
-                try {
-                    MainActivity.this.processRecognition(audioPath, sessionId);
+        recognitionExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                    processRecognition(audioPath, sessionId);
                 } finally {
-                    MainActivity.this.drainPendingRecognition(sessionId);
+                    drainPendingRecognition(sessionId);
                 }
             }
         });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void processRecognition(String audioPath, final long sessionId) {
+    private void processRecognition(final String audioPath, final long sessionId) {
         try {
             if (!isRecognitionSessionValid(sessionId)) {
-                return;
-            }
-            File audioFile = new File(audioPath);
-            if (audioFile.exists() && audioFile.length() != 0) {
-                byte[] audioData = readAllBytes(audioFile);
-                AudioConfig audioConfig = resolveAudioConfig(audioPath);
-                final AsrResult asrResult = recognizeWithRetry(audioData, audioConfig);
-                if (!isRecognitionSessionValid(sessionId)) {
-                    return;
-                }
-                runOnUiThreadSafe(new Runnable() { // from class: com.example.voicerecorder.MainActivity.14
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        if (!MainActivity.this.isRecognitionSessionValid(sessionId)) {
                             return;
                         }
-                        if (!asrResult.successful) {
-                            if (MainActivity.this.isFatalAsrError(asrResult.errorCode)) {
-                                MainActivity.this.continuousRecognitionEnabled = false;
-                                MainActivity.this.pendingAutoStartRecording = false;
-                                MainActivity.this.cancelAutoStopRecording();
-                                MainActivity.this.clearPendingRecognition();
-                                if (MainActivity.this.isRecording) {
-                                    MainActivity.this.forceStopRecordingSilently();
-                                }
-                                Toast.makeText(MainActivity.this, "识别服务权限异常，请检查百度语音配置", 1).show();
-                                return;
-                            }
-                            if (MainActivity.this.isTransientAsrError(asrResult.errorCode)) {
-                                MainActivity.this.adaptRecordingWindow(false);
-                                MainActivity.this.showVoiceStatusToast("实时监听中…");
-                                return;
-                            } else {
-                                MainActivity.this.adaptRecordingWindow(false);
-                                MainActivity.this.showVoiceStatusToast("识别服务波动，自动重试中…");
-                                return;
-                            }
-                        }
-                        MainActivity.this.adaptRecordingWindow(true);
-                        MainActivity.this.processVoiceForCurrentItem(AsrTextPostProcessor.enhance(asrResult.text));
-                    }
-                });
+            java.io.File audioFile = new java.io.File(audioPath);
+            if (!audioFile.exists() || audioFile.length() == 0) {
+                return;
             }
-        } catch (Throwable e) {
-            e.printStackTrace();
-            runOnUiThreadSafe(new Runnable() { // from class: com.example.voicerecorder.MainActivity.15
-                @Override // java.lang.Runnable
-                public void run() {
-                    if (!MainActivity.this.isRecognitionSessionValid(sessionId)) {
+            final AsrResult asrResult = recognizeWithOfflineEngine(audioPath);
+            final String enhancedVoiceText = asrResult.successful
+                    ? AsrTextPostProcessor.enhance(asrResult.text)
+                    : null;
+
+            if (!isRecognitionSessionValid(sessionId)) {
+                return;
+            }
+            runOnUiThreadSafe(new Runnable() {
+                            @Override
+                            public void run() {
+                    if (!isRecognitionSessionValid(sessionId)) {
                         return;
                     }
-                    MainActivity.this.showVoiceStatusToast("实时监听中…");
+                    if (!asrResult.successful) {
+                        if (isFatalAsrError(asrResult.errorCode)) {
+                            continuousRecognitionEnabled = false;
+                            pendingAutoStartRecording = false;
+                            cancelAutoStopRecording();
+                            clearPendingRecognition();
+                            if (isRecording) {
+                                forceStopRecordingSilently();
+                            }
+                            boolean skipDuplicateModelToast = asrResult.errorCode
+                                    == OfflineAsrEngine.ERROR_MODEL_NOT_FOUND
+                                    && notifiedOfflineModelMissing;
+                            if (asrResult.errorCode == OfflineAsrEngine.ERROR_MODEL_NOT_FOUND) {
+                                notifiedOfflineModelMissing = true;
+                            }
+                            if (!skipDuplicateModelToast) {
+                                Toast.makeText(MainActivity.this, asrResult.errorMessage, Toast.LENGTH_LONG).show();
+                            }
+                        } else if (isTransientAsrError(asrResult.errorCode)) {
+                            adaptRecordingWindow(false);
+                        } else {
+                            adaptRecordingWindow(false);
+                            showVoiceStatusToast("识别服务波动，自动重试中…");
+                        }
+                        return;
+                    }
+                    adaptRecordingWindow(true);
+                    processVoiceForCurrentItem(enhancedVoiceText);
                 }
             });
+        } catch (Throwable e) {
+            e.printStackTrace();
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void drainPendingRecognition(long sessionId) {
-        synchronized (this.recognitionLock) {
+    private void drainPendingRecognition(long sessionId) {
+        String nextAudioPath;
+        synchronized (recognitionLock) {
             if (!isRecognitionSessionValid(sessionId)) {
-                this.recognitionInProgress = false;
-                this.pendingRecognitionAudioPath = null;
+                recognitionInProgress = false;
+                pendingRecognitionSegments.clear();
                 return;
             }
-            String nextAudioPath = this.pendingRecognitionAudioPath;
-            this.pendingRecognitionAudioPath = null;
-            if (nextAudioPath != null && this.continuousRecognitionEnabled) {
-                submitRecognitionTask(nextAudioPath, sessionId);
+            nextAudioPath = pendingRecognitionSegments.pollFirst();
+            if (nextAudioPath == null || !continuousRecognitionEnabled) {
+                recognitionInProgress = false;
                 return;
             }
-            this.recognitionInProgress = false;
         }
+        submitRecognitionTask(nextAudioPath, sessionId);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void clearPendingRecognition() {
-        synchronized (this.recognitionLock) {
-            this.pendingRecognitionAudioPath = null;
-            this.recognitionInProgress = false;
+    private void clearPendingRecognition() {
+        synchronized (recognitionLock) {
+            pendingRecognitionSegments.clear();
+            recognitionInProgress = false;
         }
     }
 
     private synchronized long getRecognitionSessionId() {
-        return this.recognitionSessionId;
+        return recognitionSessionId;
     }
 
     private synchronized long bumpRecognitionSession() {
-        this.recognitionSessionId++;
-        return this.recognitionSessionId;
+        recognitionSessionId++;
+        return recognitionSessionId;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public synchronized boolean isRecognitionSessionValid(long sessionId) {
-        return this.recognitionSessionId == sessionId;
+    private synchronized boolean isRecognitionSessionValid(long sessionId) {
+        return recognitionSessionId == sessionId;
     }
 
-    private String extractRecognizedText(JSONObject result) {
-        if (result == null) {
-            return "";
+    private AsrResult recognizeWithOfflineEngine(String audioPath) {
+        if (offlineAsrEngine == null) {
+            return new AsrResult(false, "", OfflineAsrEngine.ERROR_INIT, "离线识别未初始化");
         }
-        JSONArray array = result.optJSONArray("result");
-        if (array != null && array.length() > 0) {
-            String bestFromArr = "";
-            for (int i = 0; i < array.length(); i++) {
-                String part = array.optString(i, "").trim();
-                if (part.length() > bestFromArr.length()) {
-                    bestFromArr = part;
-                }
-            }
-            if (!bestFromArr.isEmpty()) {
-                return bestFromArr;
-            }
-        }
-        String best = result.optString("best_result", "").trim();
-        if (best.isEmpty()) {
-            return "";
-        }
-        return best;
+        boolean useGrammarConstrainedPath = !isVoiceDecimalMergeLogicalIndex(currentInputIndex);
+        OfflineAsrEngine.Result result = offlineAsrEngine.recognizeFile(audioPath, useGrammarConstrainedPath);
+        return new AsrResult(result.successful, result.text, result.errorCode, result.errorMessage);
     }
 
-    private AsrResult parseAsrResult(JSONObject result) {
-        if (result == null) {
-            return new AsrResult(false, "", -1, "返回结果为空");
-        }
-        int errCode = result.optInt(result.has("err_no") ? "err_no" : "error_code", 0);
-        String errMessage = result.optString(result.has("err_msg") ? "err_msg" : "error_msg", "");
-        String text = extractRecognizedText(result);
-        if (errCode != 0) {
-            return new AsrResult(false, "", errCode, errMessage.isEmpty() ? "未知错误" : errMessage);
-        }
-        if (text == null || text.trim().isEmpty()) {
-            return new AsrResult(false, "", -2, "未识别到有效文本");
-        }
-        return new AsrResult(true, text.trim(), 0, "");
+    private boolean isFatalAsrError(int errorCode) {
+        return errorCode == OfflineAsrEngine.ERROR_MODEL_NOT_FOUND
+                || errorCode == OfflineAsrEngine.ERROR_INIT;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean isFatalAsrError(int errorCode) {
-        return errorCode == 6;
+    private boolean isTransientAsrError(int errorCode) {
+        return errorCode == OfflineAsrEngine.ERROR_EMPTY_RESULT
+                || errorCode == OfflineAsrEngine.ERROR_DECODE
+                || errorCode == OfflineAsrEngine.ERROR_RUNTIME;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean isTransientAsrError(int errorCode) {
-        return errorCode == -2 || errorCode == 3301 || errorCode == 3302 || errorCode == 3304 || errorCode == 3305 || errorCode == 3310 || errorCode == 3316 || errorCode == -1;
-    }
-
-    private boolean isModelRelatedAsrError(int errorCode) {
-        return errorCode == 3302 || errorCode == 3307;
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void adaptRecordingWindow(boolean recognitionSuccess) {
+    private void adaptRecordingWindow(boolean recognitionSuccess) {
         if (recognitionSuccess) {
-            this.currentAutoStopRecordingMs = Math.max(MIN_AUTO_STOP_RECORDING_MS, this.currentAutoStopRecordingMs - AUTO_STOP_ADJUST_STEP_MS);
+            currentSpeechEndSilenceMs = Math.max(MIN_SPEECH_END_SILENCE_MS,
+                    currentSpeechEndSilenceMs - SPEECH_END_SILENCE_ADJUST_DOWN_MS);
         } else {
-            this.currentAutoStopRecordingMs = Math.min(MAX_AUTO_STOP_RECORDING_MS, this.currentAutoStopRecordingMs + AUTO_STOP_ADJUST_STEP_MS);
+            currentSpeechEndSilenceMs = Math.min(MAX_SPEECH_END_SILENCE_MS,
+                    currentSpeechEndSilenceMs + SPEECH_END_SILENCE_ADJUST_UP_MS);
         }
     }
 
-    private AudioConfig resolveAudioConfig(String audioPath) {
-        if (audioPath == null) {
-            return new AudioConfig(DEFAULT_AUDIO_FORMAT, DEFAULT_AUDIO_SAMPLE_RATE, 1536);
-        }
-        String path = audioPath.toLowerCase(Locale.ROOT);
-        if (path.endsWith(".m4a")) {
-            return new AudioConfig("m4a", 16000, DEV_PID_CHINESE_16K);
-        }
-        return new AudioConfig(DEFAULT_AUDIO_FORMAT, DEFAULT_AUDIO_SAMPLE_RATE, 1536);
-    }
-
-    private AsrResult recognizeWithRetry(byte[] audioData, AudioConfig audioConfig) throws Exception {
-        AudioConfig fallbackConfig;
-        AsrResult first = recognizeWithBaiduHttp(audioData, audioConfig);
-        if (first.successful) {
-            return first;
-        }
-        if (isModelRelatedAsrError(first.errorCode)) {
-            if (audioConfig.sampleRate >= 16000) {
-                fallbackConfig = audioConfig.withDevPid(1536);
-            } else {
-                fallbackConfig = audioConfig.withDevPid(DEV_PID_CHINESE_16K);
-            }
-            AsrResult fallback = recognizeWithBaiduHttp(audioData, fallbackConfig);
-            if (fallback.successful) {
-                return fallback;
-            }
-        }
-        if (!isTransientAsrError(first.errorCode)) {
-            return first;
-        }
-        try {
-            Thread.sleep(50L);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        AsrResult second = recognizeWithBaiduHttp(audioData, audioConfig);
-        return second.successful ? second : first;
-    }
-
-    private AsrResult recognizeWithBaiduHttp(byte[] audioData, AudioConfig audioConfig) throws Exception {
-        String cuid = buildAsrCuid();
-        JSONObject sdkJson = BaiduAipAsrClient.asrWithSdk(APP_ID, API_KEY, SECRET_KEY, audioData, audioConfig.format, audioConfig.sampleRate, audioConfig.devPid, cuid);
-        if (sdkJson != null) {
-            AsrResult sdkFirst = parseAsrResult(sdkJson);
-            if (sdkFirst.successful || isFatalAsrError(sdkFirst.errorCode)) {
-                return sdkFirst;
-            }
-        }
-        String token = getBaiduAccessToken();
-        AsrResult first = doRecognizeWithToken(audioData, token, audioConfig);
-        if (first.errorCode == 110 || first.errorCode == 111) {
-            synchronized (this) {
-                this.baiduAccessToken = null;
-                this.baiduTokenExpireAtMs = 0L;
-            }
-            String refreshedToken = getBaiduAccessToken();
-            return doRecognizeWithToken(audioData, refreshedToken, audioConfig);
-        }
-        return first;
-    }
-
-    private String buildAsrCuid() {
-        String androidId = Settings.Secure.getString(getContentResolver(), "android_id");
-        return (androidId == null || androidId.trim().isEmpty()) ? getPackageName() : androidId;
-    }
-
-    private AsrResult doRecognizeWithToken(byte[] audioData, String token, AudioConfig audioConfig) throws Exception {
-        String cuid = buildAsrCuid();
-        JSONObject body = new JSONObject();
-        body.put("format", audioConfig.format);
-        body.put("rate", audioConfig.sampleRate);
-        body.put("dev_pid", audioConfig.devPid);
-        body.put("channel", 1);
-        body.put("cuid", cuid);
-        body.put("token", token);
-        body.put("speech", Base64.encodeToString(audioData, 2));
-        body.put("len", audioData.length);
-        body.put("ptt", 0);
-        Request request = new Request.Builder().url("https://vop.baidu.com/server_api").post(RequestBody.create(body.toString(), MediaType.parse("application/json; charset=utf-8"))).build();
-        Response response = this.httpClient.newCall(request).execute();
-        if (!response.isSuccessful()) {
-            throw new IOException("ASR HTTP " + response.code());
-        }
-        String json = response.body() == null ? "" : response.body().string();
-        JSONObject result = new JSONObject(json);
-        return parseAsrResult(result);
-    }
-
-    private synchronized String getBaiduAccessToken() throws Exception {
-        long now = System.currentTimeMillis();
-        if (this.baiduAccessToken != null && now < this.baiduTokenExpireAtMs) {
-            return this.baiduAccessToken;
-        }
-        Request request = new Request.Builder().url("https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id=ScXbpuQOSBEEs4Vqj0B2YY2p&client_secret=aqkxhHthakmb4WYtepwz9WWWwkBjKeMe").post(RequestBody.create(new byte[0], (MediaType) null)).build();
-        Response response = this.httpClient.newCall(request).execute();
-        if (!response.isSuccessful()) {
-            throw new IOException("TOKEN HTTP " + response.code());
-        }
-        String body = response.body() == null ? "" : response.body().string();
-        JSONObject tokenJson = new JSONObject(body);
-        String token = tokenJson.optString("access_token", "");
-        int expiresIn = tokenJson.optInt("expires_in", 0);
-        if (token.isEmpty()) {
-            int errNo = tokenJson.optInt("error_code", tokenJson.optInt("err_no", -1));
-            String errMsg = tokenJson.optString("error_description", tokenJson.optString("error_msg", tokenJson.optString("err_msg", "获取token失败")));
-            throw new IOException("TOKEN ERR(" + errNo + "): " + errMsg);
-        }
-        this.baiduAccessToken = token;
-        this.baiduTokenExpireAtMs = (((long) Math.max(0, expiresIn - 60)) * 1000) + now;
-        return this.baiduAccessToken;
-    }
 
     private static boolean isTextFieldTextEmpty(EditText et) {
-        CharSequence t;
-        return et == null || (t = et.getText()) == null || t.toString().trim().isEmpty();
+        if (et == null) {
+            return true;
+        }
+        CharSequence t = et.getText();
+        return t == null || t.toString().trim().isEmpty();
     }
 
     private static boolean isValidHeightNumber(EditText et) {
@@ -4063,245 +4802,260 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
         String s = et.getText().toString().trim();
+        // 高度两格为偏差整µm（可负）
         return s.matches("[-+]?\\d+");
     }
 
+    /**
+     * 启动时优先跳到最上方未填项；若已全部填写，则保持当前索引。
+     */
     private int resolveInitialFocusIndex() {
         int firstMissing = findFirstMissingInputLogicalIndexForExport();
         if (firstMissing >= 0) {
-            this.currentInputIndex = firstMissing;
+            currentInputIndex = firstMissing;
             return firstMissing;
         }
-        this.currentInputIndex = Math.max(0, Math.min(this.currentInputIndex, 17));
-        return this.currentInputIndex;
+        currentInputIndex = Math.max(0, Math.min(currentInputIndex, LOGICAL_FIELD_COUNT - 1));
+        return currentInputIndex;
     }
 
+    /**
+     * 自表头向下扫描，返回第一个未填项的逻辑下标；均可导出时返回 -1。
+     * 外径/高度 各格均需数字；绝缘需三选其一；外观需可解析为合格或不合格。
+     */
     private int findFirstMissingInputLogicalIndexForExport() {
-        mergeMeasurementDataFromCurrentViews();
-        MeasurementData md = this.measurementData;
-        if (md == null) {
-            return 0;
-        }
-        if (md.getOuterDeviations() == null) {
-            return 0;
-        }
-        if (md.getEllipticity() == null) {
-            return 4;
-        }
-        if (md.getConicity() == null) {
-            return 5;
-        }
-        if (md.getHeightDeviations() == null) {
-            return 6;
-        }
-        EditText[] heights = getHeightInputFields();
-        for (int i2 = 0; i2 < heights.length; i2++) {
-            if (heights[i2] != null && (isTextFieldTextEmpty(heights[i2]) || !isValidHeightNumber(heights[i2]))) {
-                return i2 + 6;
+        EditText[] od = getOuterDiameterInputFields();
+        for (int i = 0; i < od.length; i++) {
+            if (isTextFieldTextEmpty(od[i])) {
+                return i;
             }
         }
-        if (md.getParallelism() == null) {
+        if (isTextFieldTextEmpty(inputEllipticity)) {
+            return 4;
+        }
+        if (isTextFieldTextEmpty(inputConicity)) {
+            return 5;
+        }
+        EditText[] heights = getHeightInputFields();
+        for (int i = 0; i < heights.length; i++) {
+            if (isTextFieldTextEmpty(heights[i]) || !isValidHeightNumber(heights[i])) {
+                return 6 + i;
+            }
+        }
+        if (isTextFieldTextEmpty(inputParallelism)) {
             return 8;
         }
-        if (md.getWarpage() == null) {
+        if (isTextFieldTextEmpty(inputWarpage)) {
             return 9;
         }
-        if (md.getVerticalDifference() == null) {
+        if (isTextFieldTextEmpty(inputVerticalDifference)) {
             return 10;
         }
-        if (md.getOuterCoatingThickness() == null) {
+        if (isTextFieldTextEmpty(inputOuterCoating)) {
             return 11;
         }
-        if (md.getEndCoatingThickness() == null) {
+        if (isTextFieldTextEmpty(inputEndCoating)) {
             return 12;
         }
-        if (md.getOuterRoughness() == null) {
+        if (isTextFieldTextEmpty(inputOuterRoughness)) {
             return 13;
         }
-        if (md.getEndRoughness() == null) {
+        if (isTextFieldTextEmpty(inputEndRoughness)) {
             return 14;
         }
-        if (md.getInsulationChoice() == null) {
+        if (readInsulationFromUi() == null) {
             return 15;
         }
-        if (md.getCapacitance() == null) {
+        if (isTextFieldTextEmpty(inputCapacitance)) {
             return 16;
         }
-        if (md.isAppearance() == null) {
+        if (readAppearanceFromUi() == null) {
             return 17;
         }
         return -1;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void exportToFile() {
-        File directory;
-        String message;
-        File directory2 = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
-        if (directory2 != null) {
-            directory = directory2;
-        } else {
+    private void exportToFile() {
+        // 优先导出到系统公共“文档”目录（文件管理器可直接查看）
+        // 恢复原有导出方式：优先应用专属外部目录，失败再落应用内部目录
+        File directory = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+        if (directory == null) {
             directory = new File(getFilesDir(), "VoiceRecorder");
         }
         if (!directory.exists() && !directory.mkdirs()) {
-            Toast.makeText(this, "无法创建目录", 1).show();
+            Toast.makeText(this, "无法创建目录", Toast.LENGTH_LONG).show();
             return;
         }
+
         int firstMissing = findFirstMissingInputLogicalIndexForExport();
-        if (firstMissing < 0) {
-            SharedPreferences prefs = getSharedPreferences(EXPORT_PREFS_NAME, 0);
-            int docIndex = prefs.getInt(KEY_EXPORT_DOC_INDEX, 1);
-            int partCount = prefs.getInt(KEY_EXPORT_PART_COUNT, 0);
-            if (partCount >= 50) {
-                docIndex++;
-                partCount = 0;
-            }
-            String fileName = String.format(Locale.getDefault(), "终检检验表_%03d.xlsx", Integer.valueOf(docIndex));
-            File file = new File(directory, fileName);
-            boolean isNewDocument = partCount == 0 || !file.exists();
-            int currentPartNo = partCount + 1;
-            try {
-                refreshFromInputsAndJudge();
-                FinalInspectionXlsxExport.RowData rowData = buildInspectionExportRow(currentPartNo);
-                if (isNewDocument) {
-                    FinalInspectionXlsxExport.createWorkbookWithFirstDataRow(file, docIndex, rowData);
-                } else {
-                    FinalInspectionXlsxExport.appendDataRow(file, rowData);
-                }
-                int partCount2 = partCount + 1;
-                boolean switchedToNextDocument = false;
-                if (partCount2 >= 50) {
-                    partCount2 = 0;
-                    docIndex++;
-                    switchedToNextDocument = true;
-                    ensureNextDocumentPrepared(directory, docIndex);
-                }
-                prefs.edit().putInt(KEY_EXPORT_DOC_INDEX, docIndex).putInt(KEY_EXPORT_PART_COUNT, partCount2).remove(LEGACY_KEY_EXPORT_DOC_SIGNATURES).apply();
-                if (switchedToNextDocument) {
-                    message = getString(R.string.export_success_doc_switched);
-                } else {
-                    message = getString(R.string.export_success_part, new Object[]{Integer.valueOf(currentPartNo), 50});
-                }
-                showExportSuccessSnackbar(message, file.getAbsolutePath());
-                startNewInputRoundAfterExport();
-                return;
-            } catch (Throwable e) {
-                e.printStackTrace();
-                String detail = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                Toast.makeText(this, getString(R.string.export_failed_detail, new Object[]{detail}), 1).show();
-                return;
-            }
+        if (firstMissing >= 0) {
+            focusInputByIndex(firstMissing);
+            String label = getFieldLabelByIndex(firstMissing);
+            Toast.makeText(this, getString(R.string.export_toast_after_fill, label), Toast.LENGTH_LONG).show();
+            return;
         }
-        focusInputByIndex(firstMissing);
-        String label = getFieldLabelByIndex(firstMissing);
-        Toast.makeText(this, getString(R.string.export_toast_after_fill, new Object[]{label}), 1).show();
+
+        SharedPreferences prefs = getSharedPreferences(EXPORT_PREFS_NAME, MODE_PRIVATE);
+        int docIndex = prefs.getInt(KEY_EXPORT_DOC_INDEX, 1);
+        int partCount = prefs.getInt(KEY_EXPORT_PART_COUNT, 0);
+        if (partCount >= MAX_PARTS_PER_DOCUMENT) {
+            docIndex++;
+            partCount = 0;
+        }
+
+        String fileName = String.format(Locale.getDefault(), "终检检验表_%03d.xlsx", docIndex);
+        File file = new File(directory, fileName);
+        boolean isNewDocument = partCount == 0 || !file.exists();
+        int currentPartNo = partCount + 1;
+
+        try {
+            refreshFromInputsAndJudge();
+            FinalInspectionXlsxExport.RowData rowData = buildInspectionExportRow(currentPartNo);
+            if (isNewDocument) {
+                FinalInspectionXlsxExport.createWorkbookWithFirstDataRow(file, docIndex, rowData);
+            } else {
+                FinalInspectionXlsxExport.appendDataRow(file, rowData);
+            }
+
+            partCount++;
+            boolean switchedToNextDocument = false;
+            if (partCount >= MAX_PARTS_PER_DOCUMENT) {
+                partCount = 0;
+                docIndex++;
+                switchedToNextDocument = true;
+                ensureNextDocumentPrepared(directory, docIndex);
+            }
+
+            prefs.edit()
+                    .putInt(KEY_EXPORT_DOC_INDEX, docIndex)
+                    .putInt(KEY_EXPORT_PART_COUNT, partCount)
+                    .remove(LEGACY_KEY_EXPORT_DOC_SIGNATURES)
+                    .apply();
+
+            String message = switchedToNextDocument
+                    ? getString(R.string.export_success_doc_switched)
+                    : getString(
+                            R.string.export_success_part, currentPartNo, MAX_PARTS_PER_DOCUMENT);
+            showExportSuccessSnackbar(message, file);
+            startNewInputRoundAfterExport();
+        } catch (Throwable e) {
+            e.printStackTrace();
+            String detail = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            Toast.makeText(this, getString(R.string.export_failed_detail, detail), Toast.LENGTH_LONG).show();
+        }
     }
 
     private FinalInspectionXlsxExport.RowData buildInspectionExportRow(int partNo) {
-        mergeMeasurementDataFromCurrentViews();
-        MeasurementData md = this.measurementData;
         FinalInspectionXlsxExport.RowData r = new FinalInspectionXlsxExport.RowData();
         r.partNo = String.valueOf(partNo);
-        double[] od = md != null ? md.getOuterDeviations() : null;
-        r.outer1 = od != null && od.length > 0 ? String.valueOf(Math.round(od[0])) : "";
-        r.outer2 = od != null && od.length > 1 ? String.valueOf(Math.round(od[1])) : "";
-        r.outer3 = od != null && od.length > 2 ? String.valueOf(Math.round(od[2])) : "";
-        r.outer4 = od != null && od.length > 3 ? String.valueOf(Math.round(od[3])) : "";
-        r.ellipticity = md != null && md.getEllipticity() != null ? formatInteger(md.getEllipticity()) : "";
-        r.conicity = md != null && md.getConicity() != null ? formatInteger(md.getConicity()) : "";
-        double[] hd = md != null ? md.getHeightDeviations() : null;
-        r.height1 = hd != null && hd.length > 0 ? String.valueOf(Math.round(hd[0])) : "";
-        r.height2 = hd != null && hd.length > 1 ? String.valueOf(Math.round(hd[1])) : "";
-        r.parallelism = md != null && md.getParallelism() != null ? formatInteger(md.getParallelism()) : "";
-        r.warpage = md != null && md.getWarpage() != null ? formatInteger(md.getWarpage()) : "";
-        r.verticalDiff = md != null && md.getVerticalDifference() != null ? formatInteger(md.getVerticalDifference()) : "";
-        r.outerCoat = md != null && md.getOuterCoatingThickness() != null ? formatTwoDecimals(md.getOuterCoatingThickness()) : "";
-        r.endCoat = md != null && md.getEndCoatingThickness() != null ? formatDouble(md.getEndCoatingThickness()) : "";
-        r.outerRough = md != null && md.getOuterRoughness() != null ? formatThreeDecimals(md.getOuterRoughness()) : "";
-        r.endRough = md != null && md.getEndRoughness() != null ? formatThreeDecimals(md.getEndRoughness()) : "";
-        r.insulation = formatInsulationConclusionValue(md != null ? md.getInsulationChoice() : null);
-        r.capacitance = md != null && md.getCapacitance() != null ? formatTwoDecimals(md.getCapacitance()) : "";
+        r.outer1 = textOf(inputOuterDiameter1);
+        r.outer2 = textOf(inputOuterDiameter2);
+        r.outer3 = textOf(inputOuterDiameter3);
+        r.outer4 = textOf(inputOuterDiameter4);
+        r.ellipticity = textOf(inputEllipticity);
+        r.conicity = textOf(inputConicity);
+        r.height1 = textOf(inputHeight1);
+        r.height2 = textOf(inputHeight2);
+        r.parallelism = textOf(inputParallelism);
+        r.warpage = textOf(inputWarpage);
+        r.verticalDiff = textOf(inputVerticalDifference);
+        r.outerCoat = textOf(inputOuterCoating);
+        r.endCoat = textOf(inputEndCoating);
+        r.outerRough = textOf(inputOuterRoughness);
+        r.endRough = textOf(inputEndRoughness);
+        r.insulation = formatInsulationConclusionValue(measurementData.getInsulationChoice());
+        r.capacitance = textOf(inputCapacitance);
         r.appearance = appearanceValueForExport();
-        r.conclusion = (this.finalConclusionTextView == null || this.finalConclusionTextView.getText() == null) ? "" : this.finalConclusionTextView.getText().toString().trim();
+        r.conclusion = (finalConclusionTextView == null || finalConclusionTextView.getText() == null)
+                ? "" : finalConclusionTextView.getText().toString().trim();
         r.remarks = "";
         return r;
     }
 
     private String textOf(TextView view) {
-        return (view == null || view.getText() == null) ? "" : view.getText().toString().trim();
+        return view == null || view.getText() == null ? "" : view.getText().toString().trim();
     }
 
+    /** 与导出列「外观」内容一致：合格 / 不合格，未选为空。 */
     private String appearanceValueForExport() {
         Boolean a = readAppearanceFromUi();
         if (a == null) {
             return "";
         }
-        return a.booleanValue() ? "合格" : "不合格";
+        return a ? "合格" : "不合格";
     }
 
     private void ensureNextDocumentPrepared(File directory, int nextDocIndex) {
-        File nextFile = new File(directory, String.format(Locale.getDefault(), "终检检验表_%03d.xlsx", Integer.valueOf(nextDocIndex)));
+        File nextFile = new File(directory, String.format(Locale.getDefault(), "终检检验表_%03d.xlsx", nextDocIndex));
         if (nextFile.exists()) {
             return;
         }
         try {
             FinalInspectionXlsxExport.createEmptyTemplate(nextFile, nextDocIndex);
-        } catch (IOException e) {
+        } catch (IOException ignored) {
         }
     }
 
-    @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
+    @Override
     protected void onDestroy() {
-        this.mainHandler.removeCallbacks(this.dismissSplashRunnable);
+        mainHandler.removeCallbacks(dismissSplashRunnable);
+        mainHandler.removeCallbacks(refreshTableDebouncedRunnable);
         super.onDestroy();
         bumpRecognitionSession();
         clearPendingRecognition();
         forceStopRecordingSilently();
-        this.recognitionExecutor.shutdownNow();
+        recognitionExecutor.shutdownNow();
         unbindRecordingService();
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
+    @Override
     protected void onPause() {
         super.onPause();
+        // 保持后台监听，不在 onPause 主动打断采集流程
         saveDraftInputs();
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
-        if (!this.isServiceBound) {
+        if (!isServiceBound) {
             bindRecordingService();
         }
-        if (this.recordingService != null) {
-            this.isRecording = this.recordingService.isRecording();
+        if (recordingService != null) {
+            isRecording = recordingService.isRecording();
         }
-        boolean hasAudioPermission = ContextCompat.checkSelfPermission(this, "android.permission.RECORD_AUDIO") == 0;
-        if (hasAudioPermission && !this.isRecording) {
+        boolean hasAudioPermission =
+                ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        if (hasAudioPermission && !isRecording) {
             requestAutoStartRecording();
         }
+
         refreshTableResultViews();
     }
 
     private void showPermissionSettingsDialog() {
-        new AlertDialog.Builder(this).setTitle("需要录音权限").setMessage("当前录音权限被永久拒绝，请到系统设置中手动开启麦克风权限。").setPositiveButton("去设置", new DialogInterface.OnClickListener() { // from class: com.example.voicerecorder.MainActivity$$ExternalSyntheticLambda0
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.lambda$showPermissionSettingsDialog$12(dialogInterface, i);
-            }
-        }).setNegativeButton("取消", (DialogInterface.OnClickListener) null).show();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showPermissionSettingsDialog$12(DialogInterface dialog, int which) {
-        Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS");
-        intent.setData(Uri.parse("package:" + getPackageName()));
-        intent.addFlags(268435456);
-        startActivity(intent);
+        new AlertDialog.Builder(this)
+                .setTitle("需要录音权限")
+                .setMessage("当前录音权限被永久拒绝，请到系统设置中手动开启麦克风权限。")
+                .setPositiveButton("去设置", (dialog, which) -> {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    intent.setData(Uri.parse("package:" + getPackageName()));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private void appendInspectionLine(StringBuilder sb, String item, String value, String limit, boolean qualified) {
-        sb.append(item).append(": ").append(value).append(" | 要求: ").append(limit).append(" | 判定: ").append(qualified ? "合格" : "不合格").append("\n");
+        sb.append(item)
+                .append(": ")
+                .append(value)
+                .append(" | 要求: ")
+                .append(limit)
+                .append(" | 判定: ")
+                .append(qualified ? "合格" : "不合格")
+                .append("\n");
     }
 
     private String formatByFieldIndex(String rawNumber, int fieldIndex) {
@@ -4313,19 +5067,20 @@ public class MainActivity extends AppCompatActivity {
             if (isIntegerField(fieldIndex)) {
                 return decimal.setScale(0, RoundingMode.HALF_UP).toPlainString();
             }
-            if (fieldIndex != 11 && fieldIndex != 16) {
-                if (fieldIndex != 13 && fieldIndex != 14) {
-                    return decimal.setScale(3, RoundingMode.HALF_UP).toPlainString();
-                }
+            if (fieldIndex == 11 || fieldIndex == 16) {
+                return decimal.setScale(2, RoundingMode.HALF_UP).toPlainString();
+            }
+            if (fieldIndex == 12 || fieldIndex == 13 || fieldIndex == 14) {
                 return decimal.setScale(3, RoundingMode.HALF_UP).toPlainString();
             }
-            return decimal.setScale(2, RoundingMode.HALF_UP).toPlainString();
-        } catch (NumberFormatException e) {
+            return decimal.setScale(3, RoundingMode.HALF_UP).toPlainString();
+        } catch (NumberFormatException ignored) {
             return rawNumber;
         }
     }
 
     private boolean isIntegerField(int fieldIndex) {
+        // 外径(0~3)与高度(6,7)为偏差整µm；4~5、8~10 为其它整数 μm/mm
         return fieldIndex >= 0 && fieldIndex <= 10;
     }
 
@@ -4358,54 +5113,52 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void bindRecordingService() {
-        Intent intent = new Intent(this, (Class<?>) RecordingService.class);
-        bindService(intent, this.recordingServiceConnection, 1);
+        Intent intent = new Intent(this, RecordingService.class);
+        bindService(intent, recordingServiceConnection, Context.BIND_AUTO_CREATE);
     }
 
     private void unbindRecordingService() {
-        if (this.isServiceBound) {
-            unbindService(this.recordingServiceConnection);
-            this.isServiceBound = false;
-            this.recordingService = null;
+        if (isServiceBound) {
+            unbindService(recordingServiceConnection);
+            isServiceBound = false;
+            recordingService = null;
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void forceStopRecordingSilently() {
+    private void forceStopRecordingSilently() {
         bumpRecognitionSession();
-        this.continuousRecognitionEnabled = false;
-        this.speechDetectedInCurrentRecording = false;
-        this.speechStartHitCount = 0;
+        continuousRecognitionEnabled = false;
+        speechDetectedInCurrentRecording = false;
+        speechStartHitCount = 0;
         resetVadNoiseTracking();
         cancelAutoStopRecording();
         clearPendingRecognition();
-        if (this.recordingService != null && this.recordingService.isRecording()) {
-            this.recordingService.forceStopRecordingSilently();
+        if (recordingService != null && recordingService.isRecording()) {
+            recordingService.forceStopRecordingSilently();
         }
-        this.isRecording = false;
+        isRecording = false;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean hasRecordPermission() {
-        return ContextCompat.checkSelfPermission(this, "android.permission.RECORD_AUDIO") == 0;
+    private boolean hasRecordPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void requestAutoStartRecording() {
-        if (this.autoStartAttempted) {
-            return;
-        }
-        this.autoStartAttempted = true;
         if (!hasRecordPermission()) {
             return;
         }
-        this.currentAutoStopRecordingMs = BASE_AUTO_STOP_RECORDING_MS;
-        this.speechDetectedInCurrentRecording = false;
-        this.speechStartHitCount = 0;
+        if (autoStartAttempted) {
+            return;
+        }
+        autoStartAttempted = true;
+        currentSpeechEndSilenceMs = SPEECH_END_SILENCE_BASE_MS;
+        speechDetectedInCurrentRecording = false;
+        speechStartHitCount = 0;
         resetVadNoiseTracking();
-        this.continuousRecognitionEnabled = true;
-        this.pendingAutoStartRecording = true;
-        if (this.isServiceBound && this.recordingService != null) {
-            this.pendingAutoStartRecording = false;
+        continuousRecognitionEnabled = true;
+        pendingAutoStartRecording = true;
+        if (isServiceBound && recordingService != null) {
+            pendingAutoStartRecording = false;
             startRecording();
         } else {
             bindRecordingService();
@@ -4414,27 +5167,56 @@ public class MainActivity extends AppCompatActivity {
 
     private void scheduleAutoStopRecording() {
         cancelAutoStopRecording();
-        this.mainHandler.postDelayed(this.autoStopRunnable, SPEECH_MONITOR_INTERVAL_MS);
+        mainHandler.postDelayed(autoStopRunnable, SPEECH_MONITOR_INTERVAL_MS);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cancelAutoStopRecording() {
-        this.mainHandler.removeCallbacks(this.autoStopRunnable);
+    private void cancelAutoStopRecording() {
+        mainHandler.removeCallbacks(autoStopRunnable);
+    }
+
+    /** CIMO AR 眼镜风味：启动画面临时底部提示「适用于 …」（文案由 cimo/res 覆盖）。 */
+    private void attachCimoSplashDeviceScopeLabelIfNeeded() {
+        if (!BuildConfig.CIMO_DEVICE || splashOverlay == null || !(splashOverlay instanceof FrameLayout)) {
+            return;
+        }
+        String scope = getString(R.string.cimo_device_scope).replace("\u200b", "").trim();
+        if (scope.isEmpty()) {
+            return;
+        }
+        TextView tv = new TextView(this);
+        tv.setText(scope);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        tv.setTextColor(0xE6FFFFFF);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = Math.round(24f * getResources().getDisplayMetrics().density);
+        tv.setLayoutParams(lp);
+        ((FrameLayout) splashOverlay).addView(tv);
+    }
+
+    /** VAD 固定下限：CIMO 设备略降，减轻小声不触发「有声」导致整条识别被丢弃。 */
+    private static int vadFloorFixedMinimum() {
+        return BuildConfig.CIMO_DEVICE ? SPEECH_AMPLITUDE_THRESHOLD_CIMO : SPEECH_AMPLITUDE_THRESHOLD;
     }
 
     private void resetVadNoiseTracking() {
-        this.vadLevelEma = 0.0f;
-        this.vadNoiseFloor = 0.0f;
+        vadLevelEma = 0f;
+        vadNoiseFloor = 0f;
     }
 
-    private void runOnUiThreadSafe(final Runnable action) {
+    private void runOnUiThreadSafe(Runnable action) {
         if (action == null) {
             return;
         }
-        runOnUiThread(new Runnable() { // from class: com.example.voicerecorder.MainActivity.16
-            @Override // java.lang.Runnable
+        runOnUiThread(new Runnable() {
+            @Override
             public void run() {
-                if (MainActivity.this.isFinishing() || MainActivity.this.isDestroyed()) {
+                if (isFinishing()) {
+                    return;
+                }
+                if (isDestroyed()) {
                     return;
                 }
                 action.run();
@@ -4446,18 +5228,43 @@ public class MainActivity extends AppCompatActivity {
         if (text == null) {
             return "";
         }
-        String normalized = text.toLowerCase().replace("点", ".");
-        return normalizeFullwidthNumberCharsToAscii(normalizeDecimalSeparators(normalized.replace("逗号", ",").replace("豆号", ",").replace("顿号", ","))).replace("！", "").replace("!", "").replace("？", "").replace("?", "").replace(" ", "").replace("\u3000", "").trim();
+        /*
+         * 禁止全局「点」→「.」：会破坏「零点八」「二点零一」等中文小数，
+         * normalizeChineseNumbers 无法整块匹配，端面粗糙度/电容等会变成 0 或错数。
+         * 小数点仅在 {@link #normalizeChineseNumbers} / 数值链中处理。
+         */
+        String normalized = text.toLowerCase(Locale.ROOT);
+        normalized = normalized
+                .replace("逗号", ",")
+                .replace("豆号", ",")
+                .replace("顿号", ",");
+        normalized = normalizeDecimalSeparators(normalized);
+        normalized = normalizeFullwidthNumberCharsToAscii(normalized);
+        return normalized
+                .replace("！", "")
+                .replace("!", "")
+                .replace("？", "")
+                .replace("?", "")
+                .replace(" ", "")
+                .replace("　", "")
+                .trim();
     }
 
     private String normalizeDecimalSeparators(String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
-        String normalized = text.replace((char) 65292, ',').replace((char) 65294, '.');
-        return normalized.replace((char) 12290, '.');
+        String normalized = text
+                .replace('，', ',')
+                .replace('．', '.');
+        // 保留逗号作为分隔符；句号统一为小数点
+        normalized = normalized.replace('。', '.');
+        return normalized;
     }
 
+    /**
+     * 将全角数字、全角加减号转为 ASCII，否则 {@code \\d} 无法匹配，如「－１０」「负１０」无法解析为 -10。
+     */
     private String normalizeFullwidthNumberCharsToAscii(String text) {
         if (text == null || text.isEmpty()) {
             return text;
@@ -4465,11 +5272,13 @@ public class MainActivity extends AppCompatActivity {
         StringBuilder sb = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
-            if (c >= 65296 && c <= 65305) {
-                sb.append((char) ((c - 65296) + 48));
-            } else if (c == 65291) {
+            if (c >= '０' && c <= '９') {
+                sb.append((char) (c - '０' + '0'));
+            } else if (c == '＋') {
                 sb.append('+');
-            } else if (c == 65293 || c == 65123 || c == 8722) {
+            } else if (c == '－' || c == '\uFE63' || c == '\u2212'
+                    || c == '\u2013' || c == '\u2014' || c == '\u2015') {
+                // en dash / em dash / horizontal bar → ASCII 负号，利于 [-+]?\d 解析
                 sb.append('-');
             } else {
                 sb.append(c);
@@ -4478,14 +5287,36 @@ public class MainActivity extends AppCompatActivity {
         return sb.toString();
     }
 
+    /**
+     * 语音识别里「负」「减」「零下」等作负号；须在 {@link #normalizeChineseNumbers} 前调用，
+     * 使「负三」「零下十」先变为「-三」「-十」再参与中文数字解析。
+     */
     private String normalizeSpokenMinusForNumberParse(String text) {
         if (text == null || text.isEmpty()) {
             return text;
         }
-        String s = text.replace((char) 65293, '-').replace((char) 65123, '-').replace((char) 8722, '-');
-        /* 负十、减十、零下十 → 便于解析为 -10（ASR 有时不带 ASCII 负号） */
-        s = Pattern.compile("(?:零下)\\s*(?=[0-9零〇一二两三四五六七八九十.])").matcher(s).replaceAll("-");
-        return Pattern.compile("(?:负|减)\\s*(?=[0-9零〇一二两三四五六七八九十.])").matcher(s).replaceAll("-");
+        String s = text
+                .replace('\uFF0D', '-')
+                .replace('\uFE63', '-')
+                .replace('\u2212', '-')
+                .replace('\u2013', '-')
+                .replace('\u2014', '-')
+                .replace('\u2015', '-');
+        // 口语常说「零下十」「零下10」表示 -10（外径/高度偏差场景）； lookahead 含「拾」以免「负拾」无法先行变成「-拾」。
+        s = Pattern.compile("零下\\s*(?=[0-9零〇一二两三四五六七八九十拾.])")
+                .matcher(s)
+                .replaceAll("-");
+        // 负/减 + 可选「的」（负的十）；须含「拾」，否则「负拾」整串残留中文「负」，[-+]?\d+ 匹配不到 -10。
+        s = Pattern.compile("(?:负|减)的?\\s*(?=[0-9零〇一二两三四五六七八九十拾.])")
+                .matcher(s)
+                .replaceAll("-");
+        // 口语「杠十」「横杠五」等（ASR 常见），等价于 ASCII 负号
+        s = Pattern.compile("(杠|横杠|横线)\\s*(?=[0-9零〇一二两三四五六七八九十拾.])")
+                .matcher(s)
+                .replaceAll("-");
+        // 合并多余负号，避免 ASR 输出「--10」
+        s = s.replaceAll("-{2,}", "-");
+        return s;
     }
 
     private String formatThreeDecimalString(String rawNumber) {
@@ -4495,7 +5326,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             BigDecimal decimal = new BigDecimal(rawNumber.trim());
             return decimal.setScale(3, RoundingMode.HALF_UP).toPlainString();
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException ignored) {
             return rawNumber;
         }
     }
@@ -4504,21 +5335,27 @@ public class MainActivity extends AppCompatActivity {
         if (value == null) {
             return null;
         }
-        return Double.valueOf(new BigDecimal(value.toString()).setScale(0, RoundingMode.HALF_UP).doubleValue());
+        return new BigDecimal(value.toString())
+                .setScale(0, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     private Double roundToTwoDecimals(Double value) {
         if (value == null) {
             return null;
         }
-        return Double.valueOf(new BigDecimal(value.toString()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+        return new BigDecimal(value.toString())
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     private Double roundToThreeDecimals(Double value) {
         if (value == null) {
             return null;
         }
-        return Double.valueOf(new BigDecimal(value.toString()).setScale(3, RoundingMode.HALF_UP).doubleValue());
+        return new BigDecimal(value.toString())
+                .setScale(3, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     private boolean isAppearanceFieldFocused() {
@@ -4526,210 +5363,22 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void scheduleNextRecognitionRound() {
-        if (!this.continuousRecognitionEnabled) {
+        if (!continuousRecognitionEnabled) {
             return;
         }
-        this.mainHandler.postDelayed(new Runnable() { // from class: com.example.voicerecorder.MainActivity.17
-            @Override // java.lang.Runnable
+        Runnable r = new Runnable() {
+            @Override
             public void run() {
-                if (MainActivity.this.continuousRecognitionEnabled && !MainActivity.this.isRecording) {
-                    MainActivity.this.startRecording();
+                if (continuousRecognitionEnabled && !isRecording) {
+                    startRecording();
                 }
             }
-        }, 0L);
-    }
-
-    private static class AsrResult {
-        final int errorCode;
-        final String errorMessage;
-        final boolean successful;
-        final String text;
-
-        AsrResult(boolean successful, String text, int errorCode, String errorMessage) {
-            this.successful = successful;
-            this.text = text;
-            this.errorCode = errorCode;
-            this.errorMessage = errorMessage;
+        };
+        if (NEXT_ROUND_DELAY_MS <= 0L) {
+            mainHandler.post(r);
+        } else {
+            mainHandler.postDelayed(r, NEXT_ROUND_DELAY_MS);
         }
     }
 
-    private static class AudioConfig {
-        final int devPid;
-        final String format;
-        final int sampleRate;
-
-        AudioConfig(String format, int sampleRate, int devPid) {
-            this.format = format;
-            this.sampleRate = sampleRate;
-            this.devPid = devPid;
-        }
-
-        AudioConfig withDevPid(int pid) {
-            return new AudioConfig(this.format, this.sampleRate, pid);
-        }
-    }
-
-    private static class MeasurementData {
-        private Boolean appearance;
-        private Double capacitance;
-        private Double conicity;
-        private Double ellipticity;
-        private Double endCoatingThickness;
-        private Double endRoughness;
-        private double[] heightDeviations;
-        private Integer insulationChoice;
-        private Double outerCoatingThickness;
-        private double[] outerDeviations;
-        private Double outerRoughness;
-        private Double parallelism;
-        private Double verticalDifference;
-        private Double warpage;
-
-        private MeasurementData() {
-        }
-
-        public double[] getOuterDeviations() {
-            return this.outerDeviations;
-        }
-
-        public void setOuterDeviations(double[] outerDeviations) {
-            this.outerDeviations = outerDeviations;
-        }
-
-        public boolean isOuterDeviationsQualified() {
-            if (this.outerDeviations == null || this.outerDeviations.length != 4) {
-                return false;
-            }
-            for (double v : this.outerDeviations) {
-                if (Double.isNaN(v) || v < -10.0d || v > MainActivity.OUTER_DIAMETER_DEVIATION_MAX) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        public Double getEllipticity() {
-            return this.ellipticity;
-        }
-
-        public void setEllipticity(Double ellipticity) {
-            this.ellipticity = ellipticity;
-        }
-
-        public Double getConicity() {
-            return this.conicity;
-        }
-
-        public void setConicity(Double conicity) {
-            this.conicity = conicity;
-        }
-
-        public double[] getHeightDeviations() {
-            return this.heightDeviations;
-        }
-
-        public void setHeightDeviations(double[] heightDeviations) {
-            this.heightDeviations = heightDeviations;
-        }
-
-        public boolean isHeightDeviationsQualified() {
-            if (this.heightDeviations == null || this.heightDeviations.length != 2) {
-                return false;
-            }
-            for (double v : this.heightDeviations) {
-                if (Double.isNaN(v) || v < MainActivity.HEIGHT_DEVIATION_MIN || v > -10.0d) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        public Double getParallelism() {
-            return this.parallelism;
-        }
-
-        public void setParallelism(Double parallelism) {
-            this.parallelism = parallelism;
-        }
-
-        public Double getWarpage() {
-            return this.warpage;
-        }
-
-        public void setWarpage(Double warpage) {
-            this.warpage = warpage;
-        }
-
-        public Double getVerticalDifference() {
-            return this.verticalDifference;
-        }
-
-        public void setVerticalDifference(Double verticalDifference) {
-            this.verticalDifference = verticalDifference;
-        }
-
-        public Double getOuterCoatingThickness() {
-            return this.outerCoatingThickness;
-        }
-
-        public void setOuterCoatingThickness(Double outerCoatingThickness) {
-            this.outerCoatingThickness = outerCoatingThickness;
-        }
-
-        public Double getEndCoatingThickness() {
-            return this.endCoatingThickness;
-        }
-
-        public void setEndCoatingThickness(Double endCoatingThickness) {
-            this.endCoatingThickness = endCoatingThickness;
-        }
-
-        public Double getOuterRoughness() {
-            return this.outerRoughness;
-        }
-
-        public void setOuterRoughness(Double outerRoughness) {
-            this.outerRoughness = outerRoughness;
-        }
-
-        public Double getEndRoughness() {
-            return this.endRoughness;
-        }
-
-        public void setEndRoughness(Double endRoughness) {
-            this.endRoughness = endRoughness;
-        }
-
-        public Integer getInsulationChoice() {
-            return this.insulationChoice;
-        }
-
-        public void setInsulationChoice(Integer insulationChoice) {
-            this.insulationChoice = insulationChoice;
-        }
-
-        public boolean isInsulationChoicePassing() {
-            return this.insulationChoice != null && this.insulationChoice.intValue() == 2;
-        }
-
-        public Double getCapacitance() {
-            return this.capacitance;
-        }
-
-        public void setCapacitance(Double capacitance) {
-            this.capacitance = capacitance;
-        }
-
-        public Boolean isAppearance() {
-            return this.appearance;
-        }
-
-        public void setAppearance(Boolean appearance) {
-            this.appearance = appearance;
-        }
-
-        public boolean isComplete() {
-            return (this.outerDeviations == null || this.ellipticity == null || this.conicity == null || this.heightDeviations == null || this.parallelism == null || this.outerCoatingThickness == null || this.endCoatingThickness == null || this.outerRoughness == null || this.endRoughness == null || this.insulationChoice == null || this.capacitance == null || this.appearance == null) ? false : true;
-        }
-    }
 }

@@ -65,12 +65,33 @@
 
                 <include layout="@layout/include_form_table_header" />
 
-                <LinearLayout
-                    android:id="@+id/cimoFormPagedRowsHost"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical" />
+                <!-- 与 MainActivity#countFormDataRows / formDataRowView 约定一致：表头后按「数据行、分隔线」交替 -->
+                <include layout="@layout/form_row_data_00" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_01" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_02" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_03" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_04" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_05" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_06" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_07" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_08" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_09" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_10" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_11" />
+                <include layout="@layout/form_row_divider" />
+                <include layout="@layout/form_row_data_12" />
+                <include layout="@layout/form_row_divider" />
 
             </LinearLayout>
 
@@ -217,6 +238,18 @@
             android:visibility="gone"
             app:cornerRadius="@dimen/card_radius"
             app:strokeColor="@color/primary" />
+
+        <!-- 逻辑仍用于导出与 Snackbar 锚点；界面已改为其它入口时可保持隐藏 -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/exportButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="0dp"
+            android:minHeight="0dp"
+            android:visibility="gone"
+            android:importantForAccessibility="no"
+            app:cornerRadius="@dimen/card_radius" />
 
         </LinearLayout>
     </LinearLayout>

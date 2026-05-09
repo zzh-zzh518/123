@@ -20,6 +20,8 @@ okhttp = "4.12.0"
 hanlp = "portable-1.8.6"
 poi = "5.2.5"
 
+vosk-android = "0.3.47"
+
 guava-listenablefuture = "1.0"
 
 [libraries]
@@ -33,6 +35,8 @@ okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhtt
 hanlp-portable = { group = "com.hankcs", name = "hanlp", version.ref = "hanlp" }
 apache-poi = { group = "org.apache.poi", name = "poi", version.ref = "poi" }
 apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "poi" }
+
+vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk-android" }
 
 junit4 = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-junit" }

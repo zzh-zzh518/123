@@ -114,4 +114,6 @@ dependencies {
     // 终检表导出为 .xlsx
     implementation libs.apache.poi
     implementation libs.apache.poi.ooxml
+    // 离线 ASR（与 release APK 中 org.vosk 一致）
+    implementation libs.vosk.android
 }

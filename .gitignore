@@ -18,3 +18,6 @@ captures/
 decompiled-apk/
 # 脚本生成的本地源码快照 ZIP（可上传网盘/Git LFS，勿堆进仓库）
 local-backups/
+# 本地反编译/解压工具输出（勿提交）
+.jadx-tmp/
+.apk-unzip/
